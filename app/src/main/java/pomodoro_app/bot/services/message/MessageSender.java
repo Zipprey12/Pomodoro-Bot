@@ -1,0 +1,41 @@
+package pomodoro_app.bot.services.message;
+
+import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
+import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
+import org.telegram.telegrambots.meta.generics.TelegramClient;
+
+public class MessageSender {
+    private final TelegramClient client;
+
+    public MessageSender(TelegramClient client) {
+        this.client = client;
+    }
+
+    public void sendText(long chatId, String text) {
+        SendMessage sendMessage = SendMessage.builder()
+                .chatId(chatId)
+                .text(text)
+                .build();
+        send(sendMessage);
+    }
+
+    public void sendText(long chatId, String text, String parseMode) {
+        SendMessage sendMessage = SendMessage.builder()
+                .chatId(chatId)
+                .text(text)
+                .parseMode(parseMode)
+                .build();
+        send(sendMessage);
+    }
+
+    public void send(SendMessage sendMessage) {
+        try {
+            client.execute(sendMessage);
+        } catch (TelegramApiException e) {
+            String text = sendMessage.getText();
+            String chatId = sendMessage.getChatId();
+            System.out.printf("Нe удалось отправить сообщение: \"%s$1\" в чат %s$2%n", text, chatId);
+            e.printStackTrace();
+        }
+    }
+}
