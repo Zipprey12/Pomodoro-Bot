@@ -1,15 +1,14 @@
 package pomodoro_app.bot.model;
 
 import lombok.Getter;
+import lombok.Setter;
 
 public class ValueChangeRecord<T> {
+    @Setter
     @Getter
     private T value;
     @Getter
     private T previousValue;
-
-    public ValueChangeRecord() {
-    }
 
     public ValueChangeRecord(T value) {
         this.value = value;
@@ -18,10 +17,6 @@ public class ValueChangeRecord<T> {
 
     public boolean isChanged() {
         return !previousValue.equals(value);
-    }
-
-    public void setValue(T value) {
-        this.value = value;
     }
 
     public void confirm() {

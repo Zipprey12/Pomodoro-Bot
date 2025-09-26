@@ -17,16 +17,6 @@ public class DefaultCommandExecutor implements CommandExecutor {
     }
 
     @Override
-    public List<ChatCommand> getCommands() {
-        return commands.values().stream().toList();
-    }
-
-    @Override
-    public boolean hasCommand(String value) {
-        return commands.containsKey(value);
-    }
-
-    @Override
     public boolean tryExecuteCommand(Update update, String value) {
         value = validate(value);
         if (!commands.containsKey(value)) {
