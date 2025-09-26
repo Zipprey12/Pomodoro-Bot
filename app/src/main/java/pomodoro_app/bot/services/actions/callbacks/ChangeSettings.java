@@ -5,9 +5,9 @@ import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageTe
 import org.telegram.telegrambots.meta.api.objects.message.MaybeInaccessibleMessage;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import pomodoro_app.bot.model.enums.Callbacks;
-import pomodoro_app.bot.services.message.MessageEditor;
 import pomodoro_app.bot.services.keyboards.InlineButtonInfo;
 import pomodoro_app.bot.services.keyboards.KeyboardBuildUtil;
+import pomodoro_app.bot.services.message.MessageEditor;
 
 import java.util.List;
 

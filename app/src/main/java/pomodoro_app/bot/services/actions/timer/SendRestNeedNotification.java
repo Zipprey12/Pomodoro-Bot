@@ -14,9 +14,7 @@ import java.util.Random;
 
 public class SendRestNeedNotification extends TimerNotification {
     public static final TimerActionType TYPE = TimerActionType.SEND_REST_NEED_NOTIFICATION;
-
     private static final String MESSAGE_FOOTER_PATTERN = "\n<b>Прошло: %s</b>";
-
     private static final List<String> MESSAGES = List.of(
             """
                     <b>🚴 Время отдохнуть!</b>
@@ -50,8 +48,6 @@ public class SendRestNeedNotification extends TimerNotification {
                     • Перекусите
                     """
     );
-    public static final String NAME = "WorkEndNotification";
-
     private final Random random = new Random();
 
     public SendRestNeedNotification(MessageSender sender) {

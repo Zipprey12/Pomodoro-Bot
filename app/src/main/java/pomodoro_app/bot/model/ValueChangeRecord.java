@@ -8,8 +8,7 @@ public class ValueChangeRecord<T> {
     @Getter
     private T previousValue;
 
-    public ValueChangeRecord(){
-
+    public ValueChangeRecord() {
     }
 
     public ValueChangeRecord(T value) {

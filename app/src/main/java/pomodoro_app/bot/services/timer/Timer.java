@@ -13,10 +13,9 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 public class Timer {
+    public static final int INACCURACY_SECONDS = 2;
     private static final ScheduledExecutorService executor = Executors.newScheduledThreadPool(
             Runtime.getRuntime().availableProcessors());
-    public static final int INACCURACY_SECONDS = 2;
-
     private Duration delay;
 
     @Getter
@@ -25,8 +24,6 @@ public class Timer {
     private Period lastWorkingPeriod;
     @Getter
     private Period currentPeriod;
-
-    private LocalDateTime endingTime;
     private Future<?> futureTask;
 
     public Timer(Duration delay) {
@@ -39,19 +36,18 @@ public class Timer {
     }
 
     public void setDelay(Duration delay) {
-        var difference = delay.minus(this.delay);
         this.delay = delay;
         if (lastWorkingPeriod == null || !lastWorkingPeriod.isContinues()) {
             return;
         }
         var now = LocalDateTime.now();
-        var newEndingTime = endingTime.plus(difference);
+        var newEndingTime = lastWorkingPeriod.getStartTime().plus(delay);
         var remains = Duration.between(now, newEndingTime);
+        System.out.println(remains.getSeconds());
         if (remains.compareTo(Duration.ofSeconds(INACCURACY_SECONDS)) > 0) {
             restartQuietly(remains);
         } else {
             terminate();
-            endingTime = now;
         }
     }
 
@@ -69,7 +65,7 @@ public class Timer {
         stop(true);
     }
 
-    private void stop(boolean isCancel){
+    private void stop(boolean isCancel) {
         if (lastWorkingPeriod.isContinues()) {
             lastWorkingPeriod.end();
         }
@@ -78,18 +74,16 @@ public class Timer {
         }
         futureTask.cancel(isCancel);
 
-        if(isCancel){
+        if (isCancel) {
             eventsHandler.doActions(EventExecutionTime.CANCEL, this);
             currentPeriod = createNewPeriod(PeriodType.CANCEL);
-        }
-        else {
+        } else {
             eventsHandler.doActions(EventExecutionTime.STOP, this);
             currentPeriod = createNewPeriod(PeriodType.PAUSE);
         }
     }
 
     private void start(Duration duration, boolean notifyStart) {
-        endingTime = lastWorkingPeriod.getStartTime().plus(duration);
         if (notifyStart) {
             eventsHandler.doActions(EventExecutionTime.START, this);
         }

@@ -4,9 +4,9 @@ import org.telegram.telegrambots.meta.api.methods.ParseMode;
 import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageText;
 import org.telegram.telegrambots.meta.api.objects.message.MaybeInaccessibleMessage;
 import pomodoro_app.bot.model.ToggleSettingArgs;
-import pomodoro_app.bot.services.message.MessageEditor;
 import pomodoro_app.bot.services.actions.callbacks.MaybeInaccessibleMessageAction;
 import pomodoro_app.bot.services.keyboards.KeyboardBuildUtil;
+import pomodoro_app.bot.services.message.MessageEditor;
 
 public abstract class ToggleSettingParameter implements MaybeInaccessibleMessageAction {
     protected final ToggleSettingArgs args;

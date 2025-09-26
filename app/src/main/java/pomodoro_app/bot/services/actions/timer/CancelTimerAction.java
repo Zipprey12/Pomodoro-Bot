@@ -11,6 +11,10 @@ public class CancelTimerAction implements TimerAction {
         this.key = createKey(action.getKey());
     }
 
+    public static String createKey(String actionKey) {
+        return actionKey + "Canceling";
+    }
+
     @Override
     public String getKey() {
         return key;
@@ -19,9 +23,5 @@ public class CancelTimerAction implements TimerAction {
     @Override
     public void invoke(long chatId, Timer timer) {
         action.cancel();
-    }
-
-    public static String createKey(String actionKey) {
-        return actionKey + "Canceling";
     }
 }

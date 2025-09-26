@@ -6,12 +6,11 @@ import java.time.Duration;
 
 @Data
 public class SessionSettings {
-    private boolean isDefault;
-
     private final ValueChangeRecord<Duration> workingTime;
     private final ValueChangeRecord<Duration> restTime;
     private final ValueChangeRecord<Boolean> stopWhenWorkEnd;
     private final ValueChangeRecord<Boolean> notifyRestEnd;
+    private boolean isDefault;
 
     public SessionSettings(boolean isDefault,
                            Duration workingTime,

@@ -1,8 +1,8 @@
 package pomodoro_app.bot.services.actions.callbacks.toggle_parameter;
 
+import pomodoro_app.bot.model.ToggleSettingArgs;
 import pomodoro_app.bot.model.enums.Callbacks;
 import pomodoro_app.bot.model.enums.ToggleOption;
-import pomodoro_app.bot.model.ToggleSettingArgs;
 import pomodoro_app.bot.services.message.MessageEditor;
 
 public class SelectRestTimeEndNotification extends ToggleSettingParameter {

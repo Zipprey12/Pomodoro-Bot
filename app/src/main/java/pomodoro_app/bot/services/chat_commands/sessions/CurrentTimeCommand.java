@@ -33,22 +33,18 @@ public class CurrentTimeCommand extends WorkingWithSessionCommand {
     public void execute(Update update) {
         var message = update.getMessage();
         var chatId = message.getChatId();
-
         var workingSessionController = getWorkingSessionController(update);
-
         var duration = workingSessionController.getCurrentWorkingDuration();
-        String description;
 
+        String description;
         if (!duration.equals(Duration.ZERO)) {
             description = WORKING_PERIOD_DESCRIPTION;
         } else {
             duration = workingSessionController.getCurrentRestDuration();
-
             if (duration.equals(Duration.ZERO)) {
                 sender.sendText(chatId, WORK_WAS_NOT_STARTED_MESSAGE);
                 return;
             }
-
             description = REST_DESCRIPTION;
         }
 

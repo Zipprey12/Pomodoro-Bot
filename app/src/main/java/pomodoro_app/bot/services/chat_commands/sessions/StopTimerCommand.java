@@ -27,7 +27,7 @@ public class StopTimerCommand extends WorkingWithSessionCommand {
         var workingSessionController = getWorkingSessionController(update);
         long chatId = update.getMessage().getChatId();
 
-        if(workingSessionController.wasStarted()){
+        if (workingSessionController.wasStarted()) {
             workingSessionController.endWork(true);
             sender.sendText(chatId, "Завершение работы...");
         }

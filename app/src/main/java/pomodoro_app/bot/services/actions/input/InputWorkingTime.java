@@ -6,7 +6,7 @@ import pomodoro_app.bot.services.sessions.ChatSessionService;
 
 import java.time.Duration;
 
-public class InputWorkingTime extends InsertPeriodSetting{
+public class InputWorkingTime extends InsertPeriodSetting {
     public static final String SUCCESS_MESSAGE = "<b>✅ Время работы успешно изменено!</b>";
 
     public InputWorkingTime(ChatSessionService sessionsController, MessageSender sender) {

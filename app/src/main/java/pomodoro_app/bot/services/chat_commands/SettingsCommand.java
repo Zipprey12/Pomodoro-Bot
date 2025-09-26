@@ -17,7 +17,7 @@ import pomodoro_app.utils.DateFormatUtil;
 public class SettingsCommand extends ChatCommand implements ResettingMessageState {
     public static final String ON_TEXT = "вкл.";
     public static final String OFF_TEXT = "выкл.";
-
+    public static final String DESCRIPTION = "настройки";
     private static final String MESSAGE_PATTERN =
             """
                     <b>Текущие настройки: </b>
@@ -27,7 +27,6 @@ public class SettingsCommand extends ChatCommand implements ResettingMessageStat
                     <b>🛑  Автостоп таймера:</b> %s
                     <b>🔔  Уведомление о завершении перерыва:</b> %s
                     """;
-    public static final String DESCRIPTION = "настройки";
     private final ChatSessionService sessionsController;
     private final MessageEditor editor;
 

@@ -12,9 +12,9 @@ public abstract class CallbackHandler {
     protected final Map<String, MaybeInaccessibleMessageAction> actions = new HashMap<>();
     protected final TelegramClient client;
 
-    CallbackHandler(TelegramClient client, Map<Callbacks, MaybeInaccessibleMessageAction> actions){
+    CallbackHandler(TelegramClient client, Map<Callbacks, MaybeInaccessibleMessageAction> actions) {
         this.client = client;
-        for(var pair : actions.entrySet()){
+        for (var pair : actions.entrySet()) {
             this.actions.put(pair.getKey().getValue(), pair.getValue());
         }
     }

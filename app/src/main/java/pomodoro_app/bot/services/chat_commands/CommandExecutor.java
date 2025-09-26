@@ -6,6 +6,8 @@ import java.util.List;
 
 public interface CommandExecutor {
     List<ChatCommand> getCommands();
+
     boolean hasCommand(String text);
+
     boolean tryExecuteCommand(Update update, String text);
 }

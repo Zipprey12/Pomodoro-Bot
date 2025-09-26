@@ -1,12 +1,13 @@
 package pomodoro_app.bot.services.actions.timer;
 
 import org.telegram.telegrambots.meta.api.methods.ParseMode;
-import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
+import org.telegram.telegrambots.meta.api.methods.send.SendPhoto;
 import pomodoro_app.bot.model.enums.EventExecutionTime;
 import pomodoro_app.bot.model.enums.TimerActionType;
 import pomodoro_app.bot.services.message.MessageSender;
 import pomodoro_app.bot.services.timer.SessionTimerEventsHandler;
 import pomodoro_app.bot.services.timer.Timer;
+import pomodoro_app.repository.images.ImagesProvider;
 
 import java.time.Duration;
 import java.util.List;
@@ -14,7 +15,6 @@ import java.util.Random;
 
 public class SendRestTimeEndNotification extends TimerNotification implements Cancelling {
     public static final TimerActionType TYPE = TimerActionType.SEND_REST_TIME_END_NOTIFICATION;
-
     private static final List<String> MESSAGES = List.of(
             """
                     ⏰ <b>Время вернуться к работе!</b>
@@ -44,13 +44,15 @@ public class SendRestTimeEndNotification extends TimerNotification implements Ca
                     """
     );
 
+    private final ImagesProvider imagesProvider;
     private final Random random = new Random();
     private Duration delay;
 
     private Timer restTimer;
 
-    public SendRestTimeEndNotification(MessageSender sender, Duration delay) {
+    public SendRestTimeEndNotification(MessageSender sender, ImagesProvider imagesProvider, Duration delay) {
         super(sender);
+        this.imagesProvider = imagesProvider;
         this.delay = delay;
     }
 
@@ -78,12 +80,7 @@ public class SendRestTimeEndNotification extends TimerNotification implements Ca
         restTimer = new Timer(restEventHandler, delay);
         restEventHandler.addAction(EventExecutionTime.END,
                 (id, t) -> {
-                    var messageText = MESSAGES.get(random.nextInt(MESSAGES.size()));
-                    SendMessage message = SendMessage.builder()
-                            .text(messageText)
-                            .parseMode(ParseMode.HTML)
-                            .chatId(id)
-                            .build();
+                    var message = generateMessage(chatId);
                     sender.send(message);
                 }
         );
@@ -94,5 +91,16 @@ public class SendRestTimeEndNotification extends TimerNotification implements Ca
         if (restTimer != null) {
             restTimer.cancel();
         }
+    }
+
+    private SendPhoto generateMessage(long chatId) {
+        var messageText = MESSAGES.get(random.nextInt(MESSAGES.size()));
+
+        return SendPhoto.builder()
+                .caption(messageText)
+                .parseMode(ParseMode.HTML)
+                .chatId(chatId)
+                .photo(imagesProvider.getNextImage())
+                .build();
     }
 }

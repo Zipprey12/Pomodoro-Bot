@@ -4,11 +4,13 @@ import pomodoro_app.bot.model.enums.TimerActionType;
 import pomodoro_app.bot.services.timer.Timer;
 
 public interface TimerAction {
-    default TimerActionType getType(){
+    default TimerActionType getType() {
         return TimerActionType.UNKNOWN;
     }
-    default String getKey(){
+
+    default String getKey() {
         return getType().getValue();
     }
+
     void invoke(long chatId, Timer timer);
 }

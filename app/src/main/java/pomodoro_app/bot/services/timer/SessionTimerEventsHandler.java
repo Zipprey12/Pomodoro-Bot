@@ -2,8 +2,8 @@ package pomodoro_app.bot.services.timer;
 
 import lombok.Getter;
 import lombok.Setter;
-import pomodoro_app.bot.services.actions.timer.Cancelling;
 import pomodoro_app.bot.model.enums.EventExecutionTime;
+import pomodoro_app.bot.services.actions.timer.Cancelling;
 import pomodoro_app.bot.services.actions.timer.TimerAction;
 
 import java.util.EnumMap;
@@ -40,7 +40,7 @@ public class SessionTimerEventsHandler {
         actions.put(EventExecutionTime.STOP, new HashMap<>());
     }
 
-    public TimerAction getAction(EventExecutionTime time, String key){
+    public TimerAction getAction(EventExecutionTime time, String key) {
         return actions.get(time).get(key);
     }
 

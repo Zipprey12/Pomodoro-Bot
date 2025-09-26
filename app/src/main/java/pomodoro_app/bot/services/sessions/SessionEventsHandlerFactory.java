@@ -6,6 +6,7 @@ import pomodoro_app.bot.model.enums.EventExecutionTime;
 import pomodoro_app.bot.services.actions.timer.*;
 import pomodoro_app.bot.services.message.MessageSender;
 import pomodoro_app.bot.services.timer.SessionTimerEventsHandler;
+import pomodoro_app.repository.images.ImagesProvider;
 
 import java.time.Duration;
 import java.util.HashMap;
@@ -14,12 +15,14 @@ import java.util.Map;
 public class SessionEventsHandlerFactory {
     private final Map<Long, ChatSessionEventHandler> chatSessionEventHandlers = new HashMap<>();
     private final MessageSender sender;
-
     private final SessionTimerEventsHandler defaultTimerEventsHandler;
+    private final ImagesProvider imagesProvider;
 
-    public SessionEventsHandlerFactory(SessionSettings defaultSettings, MessageSender sender) {
+    public SessionEventsHandlerFactory(SessionSettings defaultSettings, MessageSender sender,
+                                       ImagesProvider imagesProvider) {
         this.sender = sender;
         this.defaultTimerEventsHandler = createTimerEventsHandler(defaultSettings, -1);
+        this.imagesProvider = imagesProvider;
     }
 
     public ChatSessionEventHandler getHandler(long chatId) {
@@ -121,7 +124,7 @@ public class SessionEventsHandlerFactory {
 
     private void addNotifyAfterRestEnd(SessionTimerEventsHandler handler, SessionSettings settings) {
         var delay = settings.getRestTime().getValue();
-        var notification = new SendRestTimeEndNotification(sender, delay);
+        var notification = new SendRestTimeEndNotification(sender, imagesProvider, delay);
 
         handler.addAction(EventExecutionTime.STOP, notification);
         CancelTimerAction actionCancel = new CancelTimerAction(notification);

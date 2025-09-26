@@ -60,7 +60,7 @@ public class WorkingSessionsService {
             return Duration.ZERO;
         }
         var now = LocalDateTime.now();
-        return Duration.between(lastPeriod.getEndTime(), now);
+        return Duration.between(lastPeriod.getStartTime(), now);
     }
 
     public void startWork() {

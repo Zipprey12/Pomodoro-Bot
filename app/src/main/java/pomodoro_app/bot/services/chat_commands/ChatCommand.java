@@ -11,6 +11,7 @@ public abstract class ChatCommand {
     }
 
     public abstract String getKey();
+
     public abstract String getDescription();
 
     public abstract void execute(Update update);

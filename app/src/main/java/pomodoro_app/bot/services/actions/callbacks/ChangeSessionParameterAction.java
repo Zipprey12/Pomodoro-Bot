@@ -12,7 +12,7 @@ public abstract class ChangeSessionParameterAction implements MaybeInaccessibleM
     }
 
     @Override
-    public void invoke(MaybeInaccessibleMessage message){
+    public void invoke(MaybeInaccessibleMessage message) {
         var chatId = message.getChatId();
         var settings = sessionsController.getSettings(chatId);
 

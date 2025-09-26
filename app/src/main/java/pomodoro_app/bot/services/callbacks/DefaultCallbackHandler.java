@@ -9,14 +9,14 @@ import pomodoro_app.bot.services.actions.callbacks.MaybeInaccessibleMessageActio
 
 import java.util.Map;
 
-public class DefaultCallbackHandler extends CallbackHandler{
+public class DefaultCallbackHandler extends CallbackHandler {
     public DefaultCallbackHandler(TelegramClient client, Map<Callbacks, MaybeInaccessibleMessageAction> actions) {
         super(client, actions);
     }
 
     @Override
     public void execute(Update update) {
-        if(!update.hasCallbackQuery()){
+        if (!update.hasCallbackQuery()) {
             throw new IllegalArgumentException("Update не содержит callback");
         }
         var callback = update.getCallbackQuery();

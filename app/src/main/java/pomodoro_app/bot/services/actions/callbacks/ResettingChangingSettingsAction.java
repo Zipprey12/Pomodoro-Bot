@@ -13,7 +13,7 @@ public abstract class ResettingChangingSettingsAction extends ChangeSessionParam
     }
 
     @Override
-    public void invoke(MaybeInaccessibleMessage message){
+    public void invoke(MaybeInaccessibleMessage message) {
         var chatId = message.getChatId();
         var messageId = message.getMessageId();
         var settings = sessionsController.getSettings(chatId);

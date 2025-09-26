@@ -18,6 +18,8 @@ import pomodoro_app.bot.services.sessions.ChatSessionService;
 import pomodoro_app.bot.services.sessions.SessionEventsHandlerFactory;
 import pomodoro_app.bot.services.timer.TimerGenerationService;
 import pomodoro_app.bot.services.timer.TimerSettingsEditor;
+import pomodoro_app.repository.images.ImagesProvider;
+import pomodoro_app.repository.images.RandomImagesProvider;
 import pomodoro_app.repository.sessions.SessionsDataProvider;
 import pomodoro_app.repository.sessions.SessionsDataReader;
 import pomodoro_app.repository.sessions.files.SessionFilesReader;
@@ -29,13 +31,13 @@ import pomodoro_app.repository.settings.files.SettingFilesWriter;
 import java.util.List;
 
 public class BotLoader {
-    private final Config config;
-    private final SessionsDataProvider sessionsDataProvider = initializeSessionDataProvider();
-    private final SettingsDataProvider settingsDataProvider = initializeSettingsDataProvider();
+    private static final String PATH_TO_IMAGES_DIRECTORY = "/images_after_rest";
 
+    private final Config config;
+    private final ImagesProvider imagesProvider = new RandomImagesProvider(PATH_TO_IMAGES_DIRECTORY);
+    private final SettingsDataProvider settingsDataProvider = initializeSettingsDataProvider();
     private MessageEditor editor;
     private SettingsCommand settingsCommand;
-
     @Getter
     private TelegramClient telegramClient;
     @Getter
@@ -46,8 +48,8 @@ public class BotLoader {
     private ChatSessionService sessionService;
     @Getter
     private CallbackHandler callbackHandler;
-
     private SessionsDataReader reader;
+    private final SessionsDataProvider sessionsDataProvider = initializeSessionDataProvider();
 
     public BotLoader(Config config) {
         this.config = config;
@@ -91,7 +93,8 @@ public class BotLoader {
     }
 
     private SessionEventsHandlerFactory initializeSessionEventsHandlerFactory() {
-        return new SessionEventsHandlerFactory(settingsDataProvider.getDefaultSettings(), sender);
+        return new SessionEventsHandlerFactory(settingsDataProvider.getDefaultSettings(),
+                sender, imagesProvider);
     }
 
     private SessionsDataProvider initializeSessionDataProvider() {

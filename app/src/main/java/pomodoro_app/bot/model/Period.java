@@ -26,20 +26,20 @@ public class Period {
         this.endTime = endTime;
     }
 
-    public Period(LocalDate startTime, LocalDate endTime){
+    public Period(LocalDate startTime, LocalDate endTime) {
         this.startTime = startTime.atStartOfDay();
         this.endTime = endTime.atStartOfDay();
     }
 
-    public LocalDate getStartDate(){
-        if(startTime == null){
+    public LocalDate getStartDate() {
+        if (startTime == null) {
             return LocalDate.MIN;
         }
         return startTime.toLocalDate();
     }
 
-    public LocalDate getEndDate(){
-        if(endTime == null){
+    public LocalDate getEndDate() {
+        if (endTime == null) {
             return LocalDate.MIN;
         }
         return endTime.toLocalDate();

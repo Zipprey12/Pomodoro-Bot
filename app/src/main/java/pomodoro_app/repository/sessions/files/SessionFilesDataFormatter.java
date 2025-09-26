@@ -37,7 +37,7 @@ public class SessionFilesDataFormatter extends FilesDataFormatter {
         return String.format(PERIOD_DATA_PATTERN.formatted(type, start, end));
     }
 
-    public static String format(LocalDate value){
+    public static String format(LocalDate value) {
         return value.format(RU_ADVANCED_TIME_FORMAT);
     }
 

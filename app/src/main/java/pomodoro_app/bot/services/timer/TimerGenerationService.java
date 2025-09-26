@@ -18,7 +18,7 @@ public class TimerGenerationService {
         return new Timer(timerEventHandler, delay);
     }
 
-    public void updateSettings(ChatSession session){
+    public void updateSettings(ChatSession session) {
         settingsEditor.update(session);
     }
 }

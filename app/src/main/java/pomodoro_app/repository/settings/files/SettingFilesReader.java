@@ -31,6 +31,10 @@ public class SettingFilesReader implements SettingsReader {
             return null;
         }
 
+        return createSettings(lines);
+    }
+
+    private SessionSettings createSettings(List<String> lines){
         var workingTimeString = lines.get(WORKING_TIME_INDEX);
         var restTimeString = lines.get(REST_TIME_INDEX);
         var notifyRestEndString = lines.get(NOTIFY_REST_END_INDEX);

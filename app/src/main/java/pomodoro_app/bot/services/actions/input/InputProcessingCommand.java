@@ -12,7 +12,7 @@ public abstract class InputProcessingCommand {
 
     public abstract void invoke(Message message);
 
-    protected String validate(String input){
+    protected String validate(String input) {
         return input.trim().toLowerCase();
     }
 }

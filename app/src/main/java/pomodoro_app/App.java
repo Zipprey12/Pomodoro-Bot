@@ -1,8 +1,8 @@
 package pomodoro_app;
 
 import org.telegram.telegrambots.longpolling.TelegramBotsLongPollingApplication;
-import pomodoro_app.bot.load.BotLoader;
 import pomodoro_app.bot.PomodoroBot;
+import pomodoro_app.bot.load.BotLoader;
 import pomodoro_app.bot.services.config.Config;
 import pomodoro_app.bot.services.config.ConfigReader;
 import pomodoro_app.bot.services.config.EnviromentConfigReader;
@@ -16,7 +16,7 @@ public class App {
         start();
     }
 
-    private static void initialize(){
+    private static void initialize() {
         ConfigReader reader = new EnviromentConfigReader();
         config = reader.read();
 
@@ -26,15 +26,16 @@ public class App {
         System.out.println("Bot created");
     }
 
-    private static void start(){
+    private static void start() {
         try (TelegramBotsLongPollingApplication application = new TelegramBotsLongPollingApplication()) {
             System.out.println("Trying register bot");
             application.registerBot(config.botApiToken(), bot);
 
             System.out.println("Бот запущен!");
             Thread.currentThread().join();
-        } catch (Exception exception) {
-            exception.printStackTrace();
+        } catch (Exception e) {
+            Thread.currentThread().interrupt();
+            e.printStackTrace();
         }
     }
 }

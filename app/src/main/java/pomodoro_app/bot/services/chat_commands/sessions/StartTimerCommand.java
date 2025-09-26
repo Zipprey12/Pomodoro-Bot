@@ -5,8 +5,8 @@ import lombok.Setter;
 import org.telegram.telegrambots.meta.api.methods.ParseMode;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import pomodoro_app.bot.services.message.MessageSender;
-import pomodoro_app.bot.services.timer.SessionTimerEventsHandler;
 import pomodoro_app.bot.services.sessions.ChatSessionService;
+import pomodoro_app.bot.services.timer.SessionTimerEventsHandler;
 
 public class StartTimerCommand extends WorkingWithSessionCommand {
     public static final String TIMER_ALREADY_STARTED_MESSAGE = "<b>Рабочая сессия уже запущена!</b>";
