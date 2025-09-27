@@ -8,19 +8,19 @@ import pomodoro_app.bot.services.sessions.ChatSessionService;
 import pomodoro_app.bot.services.sessions.WorkingSessionsService;
 
 public abstract class WorkingWithSessionCommand extends ChatCommand {
-    protected final ChatSessionService sessionsController;
+    protected final ChatSessionService sessionService;
 
-    WorkingWithSessionCommand(MessageSender sender, ChatSessionService sessionsController) {
+    WorkingWithSessionCommand(MessageSender sender, ChatSessionService sessionService) {
         super(sender);
-        this.sessionsController = sessionsController;
+        this.sessionService = sessionService;
     }
 
     protected ChatSession getChatSession(Update update) {
         var chatId = update.getMessage().getChatId();
-        var session = sessionsController.getSession(chatId);
+        var session = sessionService.getSession(chatId);
 
         if (session == null) {
-            session = sessionsController.createNewSession(chatId);
+            session = sessionService.createNewSession(chatId);
         }
         return session;
     }

@@ -26,8 +26,6 @@ public class WorkingSessionsService {
     @Getter
     private WorkingSession currentWorkingSession;
 
-    private Period lastPeriod;
-
     public WorkingSessionsService(long chatId, SessionsDataProvider provider, Timer timer) {
         this.dataProvider = provider;
         this.chatId = chatId;
@@ -45,14 +43,15 @@ public class WorkingSessionsService {
     }
 
     public boolean wasStarted() {
-        return lastPeriod != null;
+        return timer.getCurrentPeriod() != null;
     }
 
     public Duration getCurrentWorkingDuration() {
         if (!isWorking()) {
             return Duration.ZERO;
         }
-        return Duration.between(lastPeriod.getStartTime(), LocalDateTime.now());
+        var period = timer.getCurrentPeriod();
+        return Duration.between(period.getStartTime(), LocalDateTime.now());
     }
 
     public Duration getCurrentRestDuration() {
@@ -60,25 +59,25 @@ public class WorkingSessionsService {
             return Duration.ZERO;
         }
         var now = LocalDateTime.now();
-        return Duration.between(lastPeriod.getStartTime(), now);
+        var period = timer.getCurrentPeriod();
+        return Duration.between(period.getStartTime(), now);
     }
 
     public void startWork() {
+        var period = timer.getCurrentPeriod();
+        LocalDateTime start;
         if (isWorking()) {
             endWork();
-        } else if (lastPeriod != null) {
-            var start = lastPeriod.getStartTime();
+        } else if (period != null) {
+            start = period.getStartTime();
             var end = LocalDateTime.now();
-            var type = lastPeriod.getPeriodType();
-            lastPeriod = createPeriod(start, end, type);
-
-            savePeriod();
+            var type = period.getPeriodType();
+            period = createPeriod(start, end, type);
+            savePeriod(period);
         }
-
         timer.start();
-        lastPeriod = timer.getCurrentPeriod();
-        var periodStartDate = lastPeriod.getStartTime().toLocalDate();
-
+        var newPeriod = timer.getCurrentPeriod();
+        var periodStartDate = newPeriod.getStartTime().toLocalDate();
         if (currentWorkingSession == null || !currentWorkingSession.getDate().isEqual(periodStartDate)) {
             updateSession(true);
         }
@@ -89,6 +88,7 @@ public class WorkingSessionsService {
     }
 
     public void endWork(boolean isCancelled) {
+        var lastPeriod = timer.getCurrentPeriod();
         if (lastPeriod == null) {
             throw new IllegalStateException("Необходимо начать работу перед ее завершением");
         }
@@ -97,7 +97,6 @@ public class WorkingSessionsService {
         } else {
             timer.stop();
         }
-        lastPeriod = timer.getCurrentPeriod();
     }
 
     private void addEventHandlers(Timer timer) {
@@ -108,7 +107,7 @@ public class WorkingSessionsService {
     }
 
     private void saveAndStop() {
-        savePeriod();
+        savePeriod(timer.getCurrentPeriod());
     }
 
     private void updateSession(boolean useDataFromProvider) {
@@ -120,8 +119,8 @@ public class WorkingSessionsService {
         }
     }
 
-    private void savePeriod() {
-        var periods = splitPeriod(lastPeriod);
+    private void savePeriod(Period period) {
+        var periods = splitPeriod(period);
         var first = periods.getFirst();
 
         if (periods.size() > 1) {

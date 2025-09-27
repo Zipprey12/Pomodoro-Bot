@@ -36,6 +36,7 @@ public class SessionEventsHandlerFactory {
         } else {
             handler = createHandler(settings, chatId);
         }
+
         chatSessionEventHandlers.put(chatId, handler);
         return handler;
     }

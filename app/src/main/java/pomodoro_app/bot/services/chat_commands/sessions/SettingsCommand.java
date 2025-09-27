@@ -1,4 +1,4 @@
-package pomodoro_app.bot.services.chat_commands;
+package pomodoro_app.bot.services.chat_commands.sessions;
 
 import org.telegram.telegrambots.meta.api.methods.ParseMode;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
@@ -7,6 +7,7 @@ import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import pomodoro_app.bot.model.SessionSettings;
 import pomodoro_app.bot.model.enums.Callbacks;
+import pomodoro_app.bot.services.chat_commands.ResettingMessageState;
 import pomodoro_app.bot.services.keyboards.InlineButtonInfo;
 import pomodoro_app.bot.services.keyboards.KeyboardBuildUtil;
 import pomodoro_app.bot.services.message.MessageEditor;
@@ -14,7 +15,7 @@ import pomodoro_app.bot.services.message.MessageSender;
 import pomodoro_app.bot.services.sessions.ChatSessionService;
 import pomodoro_app.utils.DateFormatUtil;
 
-public class SettingsCommand extends ChatCommand implements ResettingMessageState {
+public class SettingsCommand extends WorkingWithSessionCommand implements ResettingMessageState {
     public static final String ON_TEXT = "вкл.";
     public static final String OFF_TEXT = "выкл.";
     public static final String DESCRIPTION = "настройки";
@@ -27,13 +28,11 @@ public class SettingsCommand extends ChatCommand implements ResettingMessageStat
                     <b>🛑  Автостоп таймера:</b> %s
                     <b>🔔  Уведомление о завершении перерыва:</b> %s
                     """;
-    private final ChatSessionService sessionsController;
     private final MessageEditor editor;
 
-    public SettingsCommand(MessageSender sender, MessageEditor editor, ChatSessionService sessionsController) {
-        super(sender);
+    public SettingsCommand(MessageSender sender, MessageEditor editor, ChatSessionService service) {
+        super(sender, service);
         this.editor = editor;
-        this.sessionsController = sessionsController;
     }
 
     @Override
@@ -50,10 +49,10 @@ public class SettingsCommand extends ChatCommand implements ResettingMessageStat
     public void execute(Update update) {
         long chatId = update.getMessage().getChatId();
 
-        SessionSettings settings = sessionsController.getSettings(chatId);
+        SessionSettings settings = sessionService.getSettings(chatId);
         var keyboard = createKeyboard();
-
         var text = createMessage(settings);
+
         SendMessage sendMessage = SendMessage.builder()
                 .text(text)
                 .chatId(chatId)
@@ -66,7 +65,7 @@ public class SettingsCommand extends ChatCommand implements ResettingMessageStat
 
     @Override
     public void resetState(long chatId, int messageId) {
-        SessionSettings settings = sessionsController.getSettings(chatId);
+        SessionSettings settings = sessionService.getSettings(chatId);
         var text = createMessage(settings);
         var keyboard = createKeyboard();
 

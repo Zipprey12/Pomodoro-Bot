@@ -9,7 +9,6 @@ import pomodoro_app.utils.DateFormatUtil;
 import java.time.Duration;
 
 public class CurrentTimeCommand extends WorkingWithSessionCommand {
-
     public static final String DESCRIPTION = "вывод текущего времени";
     public static final String WORKING_PERIOD_DESCRIPTION = "Текущее время работы: <b>%s</b>";
     public static final String WORK_WAS_NOT_STARTED_MESSAGE = "Сегодня Вы не начинали работу для вывода статистики";

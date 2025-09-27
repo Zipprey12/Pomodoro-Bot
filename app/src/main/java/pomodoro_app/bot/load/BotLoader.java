@@ -7,7 +7,6 @@ import pomodoro_app.bot.services.callbacks.CallbackHandler;
 import pomodoro_app.bot.services.chat_commands.ChatCommand;
 import pomodoro_app.bot.services.chat_commands.DefaultCommandExecutor;
 import pomodoro_app.bot.services.chat_commands.InitMessageCommand;
-import pomodoro_app.bot.services.chat_commands.SettingsCommand;
 import pomodoro_app.bot.services.chat_commands.sessions.*;
 import pomodoro_app.bot.services.config.Config;
 import pomodoro_app.bot.services.message.MessageEditor;

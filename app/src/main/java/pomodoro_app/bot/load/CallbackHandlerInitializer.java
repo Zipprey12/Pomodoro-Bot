@@ -24,9 +24,21 @@ import java.util.Map;
 
 public class CallbackHandlerInitializer {
     public static final String SUGGEST_INPUT_REST_TIME_MESSAGE =
-            "<b>Укажите длительность</b> перерыва в минутах (например: 5).";
+            """
+                    ⏰ <b>Укажите длительность рабочего периода</b>
+                    
+                    🔍 <u>Формат ввода</u>: минуты (с возможностью указания секунд через точку)
+                    
+                    💡 <i>Например: 25,5 (25 минут 30 секунд)</i>
+                    """;
     public static final String SUGGEST_INPUT_WORKING_TIME_MESSAGE =
-            "<b>Укажите длительность</b> рабочего периода в минутах (например: 25).";
+            """
+                    ⏰ <b>Укажите длительность перерыва</b>
+                    
+                    🔍 <u>Формат ввода</u>: минуты (с возможностью указания секунд через точку)
+                    
+                    💡 <i>Например: 5,5 (5 минут 30 секунд)</i>
+                    """;
     @Getter
     private final CallbackHandler callbackHandler;
 
