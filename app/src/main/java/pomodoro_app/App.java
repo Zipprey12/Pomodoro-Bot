@@ -3,9 +3,9 @@ package pomodoro_app;
 import org.telegram.telegrambots.longpolling.TelegramBotsLongPollingApplication;
 import pomodoro_app.bot.PomodoroBot;
 import pomodoro_app.bot.load.BotLoader;
-import pomodoro_app.bot.services.config.Config;
-import pomodoro_app.bot.services.config.ConfigReader;
-import pomodoro_app.bot.services.config.EnviromentConfigReader;
+import pomodoro_app.config.Config;
+import pomodoro_app.config.ConfigReader;
+import pomodoro_app.config.EnviromentConfigReader;
 
 public class App {
     private static PomodoroBot bot;
