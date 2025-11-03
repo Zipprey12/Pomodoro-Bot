@@ -71,7 +71,7 @@ public class DefaultQueryExecutor extends RepositoryQueryExecutor {
 
     private <T> T execute(Function<Statement, T> function) {
         try (Connection connection = dataSource.getConnection();
-             Statement statement = connection.createStatement();
+             Statement statement = connection.createStatement()
         ) {
             return function.apply(statement);
         } catch (Exception e) {
