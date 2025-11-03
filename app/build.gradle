@@ -21,12 +21,13 @@ ext {
 }
 
 dependencies {
-    testImplementation libs.junit.jupiter
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.9.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    implementation libs.guava
+    implementation 'com.google.guava:guava:31.1-jre'
     implementation "org.telegram:telegrambots-longpolling:$telegramBotsVersion"
     implementation "org.telegram:telegrambots-client:$telegramBotsVersion"
-    implementation 'com.squareup.okhttp3:okhttp:5.0.0-alpha.10'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'org.postgresql:postgresql:42.7.3'
 }
 
 // Apply a specific Java toolchain to ease working on different environments.
@@ -44,8 +45,4 @@ application {
 tasks.named('test') {
     // Use JUnit Platform for unit tests.
     useJUnitPlatform()
-}
-
-task wrapper(type: Wrapper){
-    gradleVersion = '8.14.2'
 }

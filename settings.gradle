@@ -12,3 +12,5 @@ plugins {
 
 rootProject.name = 'Telegram_API'
 include('app')
+
+enableFeaturePreview('STABLE_CONFIGURATION_CACHE')
