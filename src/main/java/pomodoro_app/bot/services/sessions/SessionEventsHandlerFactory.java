@@ -1,8 +1,10 @@
 package pomodoro_app.bot.services.sessions;
 
-import pomodoro_app.bot.model.SessionSettings;
-import pomodoro_app.bot.model.records.ValueChangeRecord;
+import pomodoro_app.bot.model.settings.SessionSettings;
 import pomodoro_app.bot.model.enums.EventExecutionTime;
+import pomodoro_app.bot.model.enums.SettingTypes;
+import pomodoro_app.bot.model.records.SettingRecord;
+import pomodoro_app.bot.model.records.ValueChangeRecord;
 import pomodoro_app.bot.services.actions.timer.*;
 import pomodoro_app.bot.services.message.MessageSender;
 import pomodoro_app.bot.services.timer.SessionTimerEventsHandler;
@@ -13,6 +15,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class SessionEventsHandlerFactory {
+    public static final String ILLEGAL_TYPE_CAST_MESSAGE = "Ошибка преобразования типа параметра Setting";
+
     private final Map<Long, ChatSessionEventHandler> chatSessionEventHandlers = new HashMap<>();
     private final MessageSender sender;
     private final SessionTimerEventsHandler defaultTimerEventsHandler;
@@ -47,28 +51,30 @@ public class SessionEventsHandlerFactory {
             throw new IllegalStateException("Для переданного chatId обработчик не проинициализирован");
         }
         var timerHandler = handler.getTimerEventsHandler();
+        processChangedSettings(settings, timerHandler);
+    }
 
-        var stopWhenEnd = settings.getStopWhenWorkEnd();
-        if (stopWhenEnd.isChanged()) {
-            setStopWhenWorkEnd(stopWhenEnd.getValue(), timerHandler);
-            stopWhenEnd.confirm();
-        }
+    private void processChangedSettings(SessionSettings settings, SessionTimerEventsHandler handler) {
+        settings.getChangedSettings().forEach(setting ->
+                processSetting(setting, handler, settings));
+    }
 
-        var notifyRestEnd = settings.getNotifyRestEnd();
-        if (notifyRestEnd.isChanged()) {
-            setNotifyRestEnd(settings, timerHandler);
-            notifyRestEnd.confirm();
-        }
-
-        var restTime = settings.getRestTime();
-        if (restTime.isChanged()) {
-            changeRestTime(restTime, timerHandler);
-            restTime.confirm();
+    private void processSetting(SettingRecord<?> setting, SessionTimerEventsHandler handler,
+                                SessionSettings settings) {
+        switch (setting.getType()) {
+            case REST_DURATION -> changeRestTime(setting, handler);
+            case AUTO_STOP_WORK -> {
+                boolean autoStop = (boolean) setting.getValue();
+                setStopWhenWorkEnd(autoStop, handler);
+            }
+            case REST_END_NOTIFICATION -> setNotifyRestEnd(settings, handler);
         }
     }
 
-    private void changeRestTime(ValueChangeRecord<Duration> restTime, SessionTimerEventsHandler timerHandler) {
-        var newTime = restTime.getValue();
+    private void changeRestTime(ValueChangeRecord<?> restTime, SessionTimerEventsHandler timerHandler) {
+        if (!(restTime.getValue() instanceof Duration newTime)) {
+            throw new IllegalArgumentException(ILLEGAL_TYPE_CAST_MESSAGE);
+        }
         var key = SendRestTimeEndNotification.TYPE.getValue();
         var action = timerHandler.getAction(EventExecutionTime.STOP, key);
         if (action != null) {
@@ -88,7 +94,7 @@ public class SessionEventsHandlerFactory {
     }
 
     private void fillTimerActions(SessionSettings settings, SessionTimerEventsHandler eventsHandler) {
-        setStopWhenWorkEnd(settings.getStopWhenWorkEnd().getValue(), eventsHandler);
+        setStopWhenWorkEnd(settings.getValue(SettingTypes.AUTO_STOP_WORK), eventsHandler);
         setNotifyRestEnd(settings, eventsHandler);
     }
 
@@ -101,7 +107,7 @@ public class SessionEventsHandlerFactory {
     }
 
     private void setNotifyRestEnd(SessionSettings settings, SessionTimerEventsHandler eventsHandler) {
-        boolean value = settings.getNotifyRestEnd().getValue();
+        boolean value = settings.getValue(SettingTypes.REST_END_NOTIFICATION);
         if (value) {
             addNotifyAfterRestEnd(eventsHandler, settings);
         } else {
@@ -124,7 +130,7 @@ public class SessionEventsHandlerFactory {
     }
 
     private void addNotifyAfterRestEnd(SessionTimerEventsHandler handler, SessionSettings settings) {
-        var delay = settings.getRestTime().getValue();
+        Duration delay = settings.getValue(SettingTypes.REST_DURATION);
         var notification = new SendRestTimeEndNotification(sender, imagesProvider, delay);
 
         handler.addAction(EventExecutionTime.STOP, notification);

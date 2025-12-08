@@ -34,7 +34,7 @@ public class RepositorySessionReader implements SessionsDataReader {
     }
 
 
-    //todo сразу периоды записывать
+    //todo сразу выводить периоды через Join
     @Override
     public WorkingSession getWorkingSession(long chatId, LocalDate date) {
         var sessions = executor.executeQuery(

@@ -2,8 +2,10 @@ package pomodoro_app.repository.sessions.data_base;
 
 import org.postgresql.util.PGInterval;
 import pomodoro_app.bot.model.Period;
-import pomodoro_app.bot.model.SessionSettings;
+import pomodoro_app.bot.model.settings.SessionSettings;
 import pomodoro_app.bot.model.WorkingSession;
+import pomodoro_app.bot.model.enums.SettingTypes;
+import pomodoro_app.bot.model.records.SettingRecord;
 import pomodoro_app.repository.data_base.table_enums.PeriodTypes;
 import pomodoro_app.repository.data_base.table_enums.Periods;
 import pomodoro_app.repository.data_base.table_enums.WorkingSessions;
@@ -72,14 +74,18 @@ public class RepositoryMapper {
                         PGInterval.class);
                 var restInterval = set.getObject(BREAK_DURATION.getValue(),
                         PGInterval.class);
+                var autoStop = set.getBoolean(AUTO_STOP.getValue());
+                var restEndNotification = set.getBoolean(NOTIFY_BREAK_END.getValue());
 
                 SessionSettings settings = new SessionSettings(
                         false,
-                        toDuration(workingInterval),
-                        toDuration(restInterval),
-                        set.getBoolean(AUTO_STOP.getValue()),
-                        set.getBoolean(NOTIFY_BREAK_END.getValue())
-                );
+                        List.of(
+                                createRecord(SettingTypes.WORKING_DURATION, toDuration(workingInterval)),
+                                createRecord(SettingTypes.REST_DURATION, toDuration(restInterval)),
+                                createRecord(SettingTypes.AUTO_STOP_WORK, autoStop),
+                                createRecord(SettingTypes.REST_END_NOTIFICATION, restEndNotification)
+                        ));
+
                 var id = set.getInt(ID.getValue());
                 settings.setId(id);
                 return settings;
@@ -88,6 +94,13 @@ public class RepositoryMapper {
             e.printStackTrace();
         }
         return null;
+    }
+
+    public Object toValidType(Object object) {
+        if (object instanceof Duration duration) {
+            return toPGInterval(duration);
+        }
+        return object;
     }
 
     public PGInterval toPGInterval(Duration duration) {
@@ -103,6 +116,10 @@ public class RepositoryMapper {
                 .plusHours(interval.getHours())
                 .plusMinutes(interval.getMinutes())
                 .plusSeconds((long) interval.getSeconds());
+    }
+
+    private <T> SettingRecord<T> createRecord(SettingTypes type, T value) {
+        return new SettingRecord<>(value, type);
     }
 
     private WorkingSession readWorkingSessions(ResultSet set) throws SQLException {

@@ -1,10 +1,13 @@
 package pomodoro_app.bot.services.timer;
 
 import pomodoro_app.bot.model.ChatSession;
-import pomodoro_app.bot.model.SessionSettings;
+import pomodoro_app.bot.model.settings.SessionSettings;
+import pomodoro_app.bot.model.enums.SettingTypes;
 import pomodoro_app.bot.services.sessions.ChatSessionEventHandler;
 import pomodoro_app.bot.services.sessions.SessionEventsHandlerFactory;
 import pomodoro_app.repository.settings.SettingsDataProvider;
+
+import java.time.Duration;
 
 public class TimerSettingsEditor {
     private final SessionEventsHandlerFactory eventHandlerFactory;
@@ -32,12 +35,12 @@ public class TimerSettingsEditor {
         var workingSessionController = session.getWorkingSessionsService();
         Timer timer = workingSessionController.getTimer();
 
-        var workingTime = settings.getWorkingTime();
+        var workingTime = settings.get(SettingTypes.WORKING_DURATION);
         if (workingTime.isChanged()) {
-            timer.setDelay(workingTime.getValue());
+            timer.setDelay((Duration) workingTime.getValue());
             workingTime.confirm();
         }
 
-        settingsProvider.saveSettings(settings, chatId);
+        settingsProvider.saveSettings(settings);
     }
 }

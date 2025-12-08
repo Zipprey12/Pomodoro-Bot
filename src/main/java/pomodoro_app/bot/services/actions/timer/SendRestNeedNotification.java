@@ -22,7 +22,7 @@ public class SendRestNeedNotification extends TimerNotification {
                     <i>Сделайте паузу для восстановления сил.</i>
                     """,
             """
-                    <b>🧘‍♀️ Перерыв!</b>
+                    <b>️🧘️ Перерыв!</b>
                     
                     <u>Что сделать:</u>
                     • Встаньте и разомнитесь

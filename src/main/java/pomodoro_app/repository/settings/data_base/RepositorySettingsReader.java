@@ -1,6 +1,6 @@
 package pomodoro_app.repository.settings.data_base;
 
-import pomodoro_app.bot.model.SessionSettings;
+import pomodoro_app.bot.model.settings.SessionSettings;
 import pomodoro_app.repository.data_base.QueryBuilder;
 import pomodoro_app.repository.data_base.RepositoryQueryExecutor;
 import pomodoro_app.repository.sessions.data_base.RepositoryMapper;

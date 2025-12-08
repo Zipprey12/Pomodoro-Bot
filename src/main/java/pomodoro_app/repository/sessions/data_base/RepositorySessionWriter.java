@@ -1,25 +1,29 @@
 package pomodoro_app.repository.sessions.data_base;
 
 import pomodoro_app.bot.model.Period;
+import pomodoro_app.bot.model.WorkingSession;
 import pomodoro_app.repository.data_base.QueryBuilder;
 import pomodoro_app.repository.data_base.RepositoryQueryExecutor;
-import pomodoro_app.repository.data_base.table_enums.*;
+import pomodoro_app.repository.data_base.table_enums.Chats;
+import pomodoro_app.repository.data_base.table_enums.PeriodTypes;
+import pomodoro_app.repository.data_base.table_enums.Periods;
+import pomodoro_app.repository.data_base.table_enums.WorkingSessions;
 import pomodoro_app.repository.sessions.SessionsDataWriter;
 
-import java.sql.Statement;
 import java.time.LocalDate;
-import java.util.Optional;
 
 public class RepositorySessionWriter implements SessionsDataWriter {
     private static final QueryBuilder BUILDER = new QueryBuilder();
 
     private static final int INVALID_ID_INDEX = -1;
+    public static final String CHAT_INSERT_ERROR = "Не удалось записать новую чат-сессию";
+    public static final String SESSION_INSERT_ERROR = "Не удалось записать рабочую сессию!";
+    public static final String PERIOD_INSERT_ERROR = "Ошибка записи периода";
 
     private static final String INSERT_WORKING_SESSION_SQL = createInsertWorkingSessionSql();
     private static final String INSERT_CHAT_SQL = createInsertChatSql();
     private static final String INSERT_PERIOD_SQL = createInsertPeriodSql();
 
-    //todo
     private final RepositorySessionReader reader;
     private final RepositoryQueryExecutor executor;
 
@@ -28,26 +32,27 @@ public class RepositorySessionWriter implements SessionsDataWriter {
         this.executor = executor;
     }
 
-    //todo записывать чат, если его нет в базе
     @Override
     public void write(long chatId, Period period) {
         var date = period.getStartDate();
         var isExist = reader.isChatExist((int) chatId);
+        WorkingSession session;
         if (!isExist) {
-            //todo
-            insertChatSession(chatId);
-            insertWorkingSession(chatId, period.getStartDate());
+            if (insertChatSession(chatId) == INVALID_ID_INDEX) {
+                System.out.println(CHAT_INSERT_ERROR);
+                return;
+            }
+            session = insertWorkingSession(chatId, period.getStartDate());
+        } else session = reader.getWorkingSession(chatId, date);
+        if (session == null) {
+            session = insertWorkingSession(chatId, date);
         }
-        var session = reader.getWorkingSession(chatId, date);
-        if (session != null) {
-            var id = session.getId();
-            insertPeriod(period, id);
+        if (session == null) {
+            System.out.println(SESSION_INSERT_ERROR);
             return;
         }
-        var newSessionId = insertWorkingSession(chatId, date);
-        insertPeriod(period, newSessionId);
-        if (newSessionId == INVALID_ID_INDEX) {
-            System.out.println("Ошибка записи рабочей сессии!");
+        if (insertPeriod(period, session.getId()) == INVALID_ID_INDEX) {
+            System.out.println(PERIOD_INSERT_ERROR);
         }
     }
 
@@ -74,39 +79,25 @@ public class RepositorySessionWriter implements SessionsDataWriter {
         ).orElse(INVALID_ID_INDEX);
     }
 
-    private int insertWorkingSession(long chatId, LocalDate date) {
-        return executor.executeUpdate(
+    private WorkingSession insertWorkingSession(long chatId, LocalDate date) {
+        var id = executor.executeUpdate(
                 INSERT_WORKING_SESSION_SQL,
                 statement ->
-                        getGeneratedKey(statement, WorkingSessions.ID)
-                                .orElse(INVALID_ID_INDEX),
+                        executor.getGeneratedId(statement, WorkingSessions.ID),
                 chatId, date
         );
+
+        return id.map(integer -> new WorkingSession(integer, date, chatId)).orElse(null);
     }
 
     private int insertPeriod(Period period, int sessionId) {
         return executor.executeUpdate(
                 INSERT_PERIOD_SQL,
                 statement ->
-                        getGeneratedKey(statement, Periods.ID)
+                        executor.getGeneratedId(statement, Periods.ID)
                                 .orElse(INVALID_ID_INDEX),
                 period.getStartTime(), period.getEndTime(),
                 sessionId, PeriodTypes.byType(period.getPeriodType()).getId()
         );
-    }
-
-    private static Optional<Integer> getGeneratedKey(Statement statement, TableColumn column) {
-        try {
-            var keys = statement.getGeneratedKeys();
-            var next = keys.next();
-            if (next) {
-                return Optional.of(keys.getInt(column.getValue()));
-            }
-            System.out.println(next);
-        } catch (Exception e) {
-            System.out.println("Не удалось выполнить запрос к базе данных");
-            e.printStackTrace();
-        }
-        return Optional.empty();
     }
 }

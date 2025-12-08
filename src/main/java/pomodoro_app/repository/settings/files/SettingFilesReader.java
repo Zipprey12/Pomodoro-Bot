@@ -1,6 +1,7 @@
 package pomodoro_app.repository.settings.files;
 
-import pomodoro_app.bot.model.SessionSettings;
+import pomodoro_app.bot.model.settings.SessionSettings;
+import pomodoro_app.bot.model.settings.SessionSettingsBuilder;
 import pomodoro_app.repository.files.FilesDataFormatter;
 import pomodoro_app.repository.settings.SettingsReader;
 
@@ -11,6 +12,8 @@ import static pomodoro_app.repository.files.UserFilesGenerator.getSettingsFilePa
 import static pomodoro_app.repository.settings.files.SettingFilesFormatter.*;
 
 public class SettingFilesReader implements SettingsReader {
+    private final SessionSettingsBuilder settingsBuilder = new SessionSettingsBuilder();
+
     @Override
     public SessionSettings readSettings(long chatId) {
         var filePath = getSettingsFilePath(chatId, false);
@@ -45,12 +48,10 @@ public class SettingFilesReader implements SettingsReader {
         var notifyRestEnd = FilesDataFormatter.tryGetBoolean(notifyRestEndString);
         var stopWhenEnd = FilesDataFormatter.tryGetBoolean(stopWhenEndString);
 
-        return new SessionSettings(
-                false,
-                workingTime,
-                restTime,
-                stopWhenEnd,
-                notifyRestEnd
-        );
+        return settingsBuilder.setWorkingTime(workingTime)
+                .setRestTime(restTime)
+                .setAutoStop(stopWhenEnd)
+                .setNotifyRestEnd(notifyRestEnd)
+                .build(false);
     }
 }

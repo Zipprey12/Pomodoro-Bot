@@ -2,6 +2,7 @@ package pomodoro_app.bot.model;
 
 import lombok.Getter;
 import lombok.Setter;
+import pomodoro_app.bot.model.settings.SessionSettings;
 import pomodoro_app.bot.services.actions.input.InputProcessingCommand;
 import pomodoro_app.bot.services.sessions.WorkingSessionsService;
 import pomodoro_app.bot.services.timer.Timer;

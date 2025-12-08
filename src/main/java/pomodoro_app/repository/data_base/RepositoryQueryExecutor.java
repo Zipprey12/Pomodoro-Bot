@@ -2,8 +2,11 @@ package pomodoro_app.repository.data_base;
 
 import pomodoro_app.repository.data_base.handlers.ResultSetHandler;
 import pomodoro_app.repository.data_base.handlers.StatementHandler;
+import pomodoro_app.repository.data_base.table_enums.TableColumn;
 
 import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.Optional;
 
 public abstract class RepositoryQueryExecutor {
@@ -14,6 +17,30 @@ public abstract class RepositoryQueryExecutor {
     public abstract Optional<Integer> executeUpdate(String sql, Object... params);
 
     public abstract <T> T executeUpdate(String sql, StatementHandler<T> handler, Object... params);
+    
+    public Optional<Integer> getGeneratedId (Statement statement){
+        try{
+            var keys = statement.getGeneratedKeys();
+            if(keys.next()){
+                return Optional.of(keys.getInt(1));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return Optional.empty();
+    }
+
+    public Optional<Integer> getGeneratedId (Statement statement, TableColumn column){
+        try{
+            var keys = statement.getGeneratedKeys();
+            if(keys.next()){
+                return Optional.of(keys.getInt(column.getValue()));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return Optional.empty();
+    }
 
     protected boolean fillStatement(PreparedStatement statement, Object... params) {
         if (params == null) {

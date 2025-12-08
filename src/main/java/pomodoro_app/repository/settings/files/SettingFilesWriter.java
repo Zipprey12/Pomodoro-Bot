@@ -1,19 +1,21 @@
 package pomodoro_app.repository.settings.files;
 
-import pomodoro_app.bot.model.SessionSettings;
+import pomodoro_app.bot.model.settings.SessionSettings;
 import pomodoro_app.repository.settings.SettingsWriter;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.StandardOpenOption;
 
+import static pomodoro_app.bot.model.enums.SettingTypes.*;
 import static pomodoro_app.repository.files.UserFilesGenerator.getSettingsFilePath;
 import static pomodoro_app.repository.settings.files.SettingFilesFormatter.*;
 
 public class SettingFilesWriter implements SettingsWriter {
     @Override
-    public void saveSettings(SessionSettings settings, long chatId) {
+    public void saveSettings(SessionSettings settings) {
         var text = createText(settings);
+        var chatId = settings.getId();
         var filePath = getSettingsFilePath(chatId, true);
 
         if (filePath == null) {
@@ -28,10 +30,10 @@ public class SettingFilesWriter implements SettingsWriter {
     }
 
     public String createText(SessionSettings settings) {
-        var restTime = SettingFilesFormatter.format(settings.getRestTime());
-        var workingTime = SettingFilesFormatter.format(settings.getWorkingTime());
-        var notifyRestEnd = SettingFilesFormatter.format(settings.getNotifyRestEnd());
-        var stopWhenWorkEnd = SettingFilesFormatter.format(settings.getStopWhenWorkEnd());
+        var restTime = SettingFilesFormatter.format(settings.get(REST_DURATION));
+        var workingTime = SettingFilesFormatter.format(settings.get(WORKING_DURATION));
+        var notifyRestEnd = SettingFilesFormatter.format(settings.get(REST_END_NOTIFICATION));
+        var stopWhenWorkEnd = SettingFilesFormatter.format(settings.get(AUTO_STOP_WORK));
 
         String[] lines = new String[SETTINGS_COUNT];
         lines[REST_TIME_INDEX] = restTime;

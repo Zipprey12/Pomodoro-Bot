@@ -36,7 +36,9 @@ public class BotLoader {
 
     private final Config config;
     private final ImagesProvider imagesProvider = new RandomImagesProvider(PATH_TO_IMAGES_DIRECTORY);
-    private final SettingsDataProvider settingsDataProvider = initializeSettingsDataProvider();
+    private final SettingsDataProvider settingsDataProvider;
+    private final SessionsDataProvider sessionsDataProvider;
+
     private MessageEditor editor;
     private SettingsCommand settingsCommand;
     @Getter
@@ -50,10 +52,11 @@ public class BotLoader {
     @Getter
     private CallbackHandler callbackHandler;
     private SessionsDataReader reader;
-    private final SessionsDataProvider sessionsDataProvider = initializeSessionDataProvider();
 
     public BotLoader(Config config) {
         this.config = config;
+        sessionsDataProvider = initializeSessionDataProvider();
+        settingsDataProvider = initializeSettingsDataProvider();
         initialize();
     }
 
@@ -99,24 +102,24 @@ public class BotLoader {
     }
 
     private SessionsDataProvider initializeSessionDataProvider() {
-        var executor = new DefaultQueryExecutor();
+        assert config != null;
+        var executor = new DefaultQueryExecutor(config);
         var mapper = new RepositoryMapper();
 
         reader = new RepositorySessionReader(executor, mapper);
         return new SessionsDataProvider(
                 reader,
-                //todo
                 new RepositorySessionWriter((RepositorySessionReader) reader, executor)
         );
     }
 
     private SettingsDataProvider initializeSettingsDataProvider() {
-        var executor = new DefaultQueryExecutor();
+        assert config != null;
+        var executor = new DefaultQueryExecutor(config);
         var mapper = new RepositoryMapper();
-        var settingsReader = new RepositorySettingsReader(executor, mapper);
 
         return new SettingsDataProvider(
-                new RepositorySettingsWriter(settingsReader, executor, mapper),
+                new RepositorySettingsWriter(executor, mapper),
                 new RepositorySettingsReader(executor, mapper)
         );
     }

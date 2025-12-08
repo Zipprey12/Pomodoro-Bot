@@ -2,7 +2,7 @@ package pomodoro_app.bot.services.sessions;
 
 import lombok.Getter;
 import pomodoro_app.bot.model.ChatSession;
-import pomodoro_app.bot.model.SessionSettings;
+import pomodoro_app.bot.model.settings.SessionSettings;
 import pomodoro_app.bot.services.timer.TimerGenerationService;
 import pomodoro_app.repository.sessions.SessionsDataProvider;
 import pomodoro_app.repository.settings.SettingsDataProvider;
@@ -35,18 +35,16 @@ public class ChatSessionService {
         var settings = settingsProvider.getSettings(chatId);
         if (settings == null) {
             settings = settingsProvider.getDefaultSettings();
+            settings.setChatId((int) chatId);
         }
 
         var timer = timerGenerationService.create(chatId, settings);
 
         ChatSession session = new ChatSession(chatId, dataProvider, timer, settings);
         sessions.put(chatId, session);
-        return session;
-    }
 
-    public void updateSettings(long chatId) {
-        var session = getSession(chatId);
-        timerGenerationService.updateSettings(session);
+        settings.setChangesHandler(s -> timerGenerationService.updateSettings(session));
+        return session;
     }
 
     public SessionSettings getSettings(long chatId) {

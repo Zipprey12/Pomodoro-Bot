@@ -1,6 +1,7 @@
 package pomodoro_app.bot.services.actions.input;
 
-import pomodoro_app.bot.model.SessionSettings;
+import pomodoro_app.bot.model.settings.SessionSettings;
+import pomodoro_app.bot.model.enums.SettingTypes;
 import pomodoro_app.bot.services.message.MessageSender;
 import pomodoro_app.bot.services.sessions.ChatSessionService;
 
@@ -20,6 +21,6 @@ public class InputRestTime extends InsertPeriodSetting {
 
     @Override
     protected void updateSettings(SessionSettings settings, Duration duration) {
-        settings.getRestTime().setValue(duration);
+        settings.setSettingValue(SettingTypes.REST_DURATION, duration);
     }
 }

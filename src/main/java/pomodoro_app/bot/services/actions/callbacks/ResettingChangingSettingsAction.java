@@ -19,7 +19,6 @@ public abstract class ResettingChangingSettingsAction extends ChangeSessionParam
         var settings = sessionsController.getSettings(chatId);
 
         changeSettings(settings);
-        sessionsController.updateSettings(chatId);
         actionAfterEnd.resetState(chatId, messageId);
     }
 }

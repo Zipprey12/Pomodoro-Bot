@@ -7,6 +7,10 @@ import java.util.Set;
 public abstract class RecordChangeObserver {
     private final HashSet<ValueChangeRecord<?>> records = new HashSet<>();
 
+    public Set<ValueChangeRecord<?>> getAll() {
+        return Collections.unmodifiableSet(records);
+    }
+
     public Set<ValueChangeRecord<?>> getChangedRecords() {
         return Collections.unmodifiableSet(records);
     }
@@ -19,7 +23,7 @@ public abstract class RecordChangeObserver {
         records.add(valueChangeRecord);
     }
 
-    public void handleConfirm(ValueChangeRecord<?> valueChangeRecord){
+    public void handleConfirm(ValueChangeRecord<?> valueChangeRecord) {
         records.remove(valueChangeRecord);
     }
 }

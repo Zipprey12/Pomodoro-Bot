@@ -5,8 +5,9 @@ import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageText;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
-import pomodoro_app.bot.model.SessionSettings;
+import pomodoro_app.bot.model.settings.SessionSettings;
 import pomodoro_app.bot.model.enums.Callbacks;
+import pomodoro_app.bot.model.enums.SettingTypes;
 import pomodoro_app.bot.services.chat_commands.ResettingMessageState;
 import pomodoro_app.bot.services.keyboards.InlineButtonInfo;
 import pomodoro_app.bot.services.keyboards.KeyboardBuildUtil;
@@ -81,10 +82,10 @@ public class SettingsCommand extends WorkingWithSessionCommand implements Resett
     }
 
     private String createMessage(SessionSettings settings) {
-        var workingTimeString = DateFormatUtil.formatDuration(settings.getWorkingTime().getValue());
-        var restTimeString = DateFormatUtil.formatDuration(settings.getRestTime().getValue());
-        boolean isStopWhenWorkEnd = settings.getStopWhenWorkEnd().getValue();
-        boolean isNotifyRestEnd = settings.getNotifyRestEnd().getValue();
+        var workingTimeString = DateFormatUtil.formatDuration(settings.getValue(SettingTypes.WORKING_DURATION));
+        var restTimeString = DateFormatUtil.formatDuration(settings.getValue(SettingTypes.REST_DURATION));
+        boolean isStopWhenWorkEnd = settings.getValue(SettingTypes.AUTO_STOP_WORK);
+        boolean isNotifyRestEnd = settings.getValue(SettingTypes.REST_END_NOTIFICATION);
         return MESSAGE_PATTERN.formatted(
                 workingTimeString,
                 restTimeString,

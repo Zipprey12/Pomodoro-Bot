@@ -1,7 +1,10 @@
 package pomodoro_app.bot.services.timer;
 
 import pomodoro_app.bot.model.ChatSession;
-import pomodoro_app.bot.model.SessionSettings;
+import pomodoro_app.bot.model.settings.SessionSettings;
+import pomodoro_app.bot.model.enums.SettingTypes;
+
+import java.time.Duration;
 
 public class TimerGenerationService {
     private final TimerSettingsEditor settingsEditor;
@@ -14,7 +17,7 @@ public class TimerGenerationService {
         var sessionEventHandler = settingsEditor.createNewHandler(settings, chatId);
         var timerEventHandler = sessionEventHandler.getTimerEventsHandler();
 
-        var delay = settings.getWorkingTime().getValue();
+        Duration delay = settings.getValue(SettingTypes.WORKING_DURATION);
         return new Timer(timerEventHandler, delay);
     }
 

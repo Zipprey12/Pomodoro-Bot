@@ -2,7 +2,7 @@ package pomodoro_app.bot.services.actions.input;
 
 import org.telegram.telegrambots.meta.api.methods.ParseMode;
 import org.telegram.telegrambots.meta.api.objects.message.Message;
-import pomodoro_app.bot.model.SessionSettings;
+import pomodoro_app.bot.model.settings.SessionSettings;
 import pomodoro_app.bot.services.message.MessageSender;
 import pomodoro_app.bot.services.sessions.ChatSessionService;
 import pomodoro_app.utils.TimeUtil;
@@ -57,8 +57,6 @@ public abstract class InsertPeriodSetting extends InputDouble {
 
         resetInterceptor(chatId);
         updateSettings(settings, duration);
-        sessionsController.updateSettings(chatId);
-
         sender.sendText(chatId, getSuccessMessage(), ParseMode.HTML);
     }
 

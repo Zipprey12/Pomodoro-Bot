@@ -1,6 +1,7 @@
 package pomodoro_app.repository.data_base;
 
 import org.postgresql.ds.PGSimpleDataSource;
+import pomodoro_app.config.Config;
 import pomodoro_app.repository.data_base.handlers.ResultSetHandler;
 import pomodoro_app.repository.data_base.handlers.StatementHandler;
 
@@ -14,15 +15,13 @@ public class DefaultQueryExecutor extends RepositoryQueryExecutor {
 
     private final DataSource dataSource;
 
-    //todo
-    public DefaultQueryExecutor() {
+    public DefaultQueryExecutor(Config config) {
         PGSimpleDataSource ds = new PGSimpleDataSource();
-        ds.setServerNames(new String[]{"localhost"});
-        ds.setUser("postgres");
-        ds.setDatabaseName("pomodorodb");
-        ds.setPassword("idiytina88");
-        ds.setPortNumbers(new int[]{5432});
-
+        ds.setServerNames(new String[]{config.serverName()});
+        ds.setUser(config.dataBaseUser());
+        ds.setDatabaseName(config.dataBaseName());
+        ds.setPassword(config.dataBasePassword());
+        ds.setPortNumbers(new int[]{config.dataBasePort()});
 
         this.dataSource = ds;
     }
@@ -93,7 +92,8 @@ public class DefaultQueryExecutor extends RepositoryQueryExecutor {
 
     private <T> T executeWithParams(String sql, Function<PreparedStatement, T> function, Object... params) {
         try (Connection connection = dataSource.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)
+             PreparedStatement statement = connection.prepareStatement(sql,
+                     Statement.RETURN_GENERATED_KEYS)
         ) {
             if (!fillStatement(statement, params)) {
                 System.out.println(STATEMENT_FILLING_ERROR);
