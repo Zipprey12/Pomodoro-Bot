@@ -21,13 +21,9 @@ public class SessionSettings extends RecordChangeObserver {
     private final EnumMap<SettingTypes, SettingRecord<?>> recordBySettingType;
     private final HashSet<SettingRecord<?>> changedSettings;
 
-    //@Getter
+    @Getter
     @Setter
     private SettingChangesHandler changesHandler;
-
-    public SettingChangesHandler getChangesHandler() {
-        return null;
-    }
 
     @Getter
     private boolean isDefault;
@@ -54,6 +50,7 @@ public class SessionSettings extends RecordChangeObserver {
     }
 
     public void setChatId(int chatId){
+        this.chatId = chatId;
         addSetting(new SettingRecord<>(chatId, SettingTypes.CHAT_ID));
     }
 
@@ -67,10 +64,6 @@ public class SessionSettings extends RecordChangeObserver {
 
     public ValueChangeRecord<?> get(SettingTypes type) {
         return recordBySettingType.get(type);
-    }
-
-    public Object getUncastedValue(SettingTypes type) {
-        return recordBySettingType.get(type).getValue();
     }
 
     @SuppressWarnings("unchecked")

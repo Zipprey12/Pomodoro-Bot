@@ -15,11 +15,6 @@ public class SettingRecord<T> extends NotifyingRecord<T> {
         this.type = type;
     }
 
-    public SettingRecord(T value, SettingTypes type, RecordChangeObserver observer) {
-        super(value, observer);
-        this.type = type;
-    }
-
     @SuppressWarnings("unchecked")
     public boolean trySetValueWithTypeCheck(Object newValue) {
         if (getValue() != null && !getValue().getClass().isInstance(newValue)) {

@@ -19,10 +19,6 @@ public class TimerSettingsEditor {
         this.settingsProvider = settingsProvider;
     }
 
-    public ChatSessionEventHandler getEventHandler(long chatId) {
-        return eventHandlerFactory.getHandler(chatId);
-    }
-
     public ChatSessionEventHandler createNewHandler(SessionSettings settings, long chatId) {
         return eventHandlerFactory.createNewHandler(settings, chatId);
     }

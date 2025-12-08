@@ -23,8 +23,6 @@ public class RepositorySessionReader implements SessionsDataReader {
     private static final String GET_CHAT_BY_ID_SQL = createGetChatByIdSql();
     private static final String GET_PERIODS_BY_SESSION_SQL = createGetPeriodsBySessionSql();
 
-    public static final int INVALID_INDEX = -1;
-
     private final RepositoryQueryExecutor executor;
     private final RepositoryMapper mapper;
 
