@@ -1,7 +1,7 @@
 package pomodoro_app.bot.services.navigator;
 
 import org.telegram.telegrambots.meta.api.objects.Update;
-import pomodoro_app.bot.services.chat_commands.ChatCommand;
+import pomodoro_app.bot.services.commands.ChatCommand;
 
 import java.util.List;
 

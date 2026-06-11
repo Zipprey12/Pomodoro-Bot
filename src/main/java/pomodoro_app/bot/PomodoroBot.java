@@ -36,7 +36,7 @@ public class PomodoroBot implements LongPollingSingleThreadUpdateConsumer {
     private boolean handleInputInterception(Update update) {
         var message = update.getMessage();
         var chatId = message.getChatId();
-        var session = sessionsController.getSession(chatId);
+        var session = sessionsController.getOrCreateSession(chatId);
         if (session == null || !session.hasInputInterceptor()) {
             return false;
         }

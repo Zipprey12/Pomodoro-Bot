@@ -61,6 +61,7 @@ public class SendRestTimeEndNotification extends TimerNotification implements Ca
         return TYPE;
     }
 
+    @SuppressWarnings("java:S1185")
     @Override
     public String getKey() {
         return super.getKey();

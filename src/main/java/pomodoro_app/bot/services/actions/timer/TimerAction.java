@@ -4,6 +4,7 @@ import pomodoro_app.bot.model.enums.TimerActionType;
 import pomodoro_app.bot.services.timer.Timer;
 
 public interface TimerAction {
+
     default TimerActionType getType() {
         return TimerActionType.UNKNOWN;
     }

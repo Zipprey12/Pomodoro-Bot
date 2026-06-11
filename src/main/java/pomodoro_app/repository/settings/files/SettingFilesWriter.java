@@ -1,5 +1,6 @@
 package pomodoro_app.repository.settings.files;
 
+import lombok.extern.slf4j.Slf4j;
 import pomodoro_app.bot.model.settings.SessionSettings;
 import pomodoro_app.repository.settings.SettingsWriter;
 
@@ -11,21 +12,23 @@ import static pomodoro_app.bot.model.enums.SettingTypes.*;
 import static pomodoro_app.repository.files.UserFilesGenerator.getSettingsFilePath;
 import static pomodoro_app.repository.settings.files.SettingFilesFormatter.*;
 
+@Slf4j
 public class SettingFilesWriter implements SettingsWriter {
+
     @Override
     public void saveSettings(SessionSettings settings) {
         var text = createText(settings);
-        var chatId = settings.getId();
+        var chatId = settings.getChatId();
         var filePath = getSettingsFilePath(chatId, true);
 
         if (filePath == null) {
-            System.out.println("Не удалось создать файл настроек");
+            log.error("Не удалось создать файл настроек");
             return;
         }
         try {
             Files.writeString(filePath, text, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.CREATE);
         } catch (IOException e) {
-            System.out.println("Не удалось переписать настройки");
+            log.error("Не удалось переписать настройки");
         }
     }
 

@@ -12,6 +12,7 @@ import java.util.*;
 
 import static pomodoro_app.bot.model.records.SettingRecord.ILLEGAL_SET_PARAMETER;
 
+@SuppressWarnings("java:S1452")
 public class SessionSettings extends RecordChangeObserver {
     public static final int INVALID_ID_INDEX = -1;
 
@@ -33,7 +34,7 @@ public class SessionSettings extends RecordChangeObserver {
     private int id = INVALID_ID_INDEX;
 
     @Getter
-    private int chatId = INVALID_ID_INDEX;
+    private long chatId = INVALID_ID_INDEX;
 
     public SessionSettings(boolean isDefault, List<SettingRecord<?>> allSettings) {
         this.isDefault = isDefault;
@@ -49,7 +50,7 @@ public class SessionSettings extends RecordChangeObserver {
         });
     }
 
-    public void setChatId(int chatId){
+    public void setChatId(long chatId){
         this.chatId = chatId;
         addSetting(new SettingRecord<>(chatId, SettingTypes.CHAT_ID));
     }

@@ -1,5 +1,6 @@
 package pomodoro_app.repository.sessions.files;
 
+import lombok.extern.slf4j.Slf4j;
 import pomodoro_app.bot.model.Period;
 import pomodoro_app.repository.sessions.SessionsDataWriter;
 
@@ -12,6 +13,7 @@ import java.time.LocalDate;
 import static pomodoro_app.repository.files.UserFilesGenerator.*;
 import static pomodoro_app.repository.sessions.files.SessionFilesDataFormatter.format;
 
+@Slf4j
 public class SessionFilesWriter implements SessionsDataWriter {
     public static final java.time.Period FILES_EXISTING_PERIOD = java.time.Period.ofMonths(1);
 
@@ -27,11 +29,11 @@ public class SessionFilesWriter implements SessionsDataWriter {
             filePath = getSessionFilePath(chatId, startDate, true);
         }
         if (filePath == null) {
-            System.out.println("Не удалось записать сессию " + chatId + " " + start);
+            log.error("Не удалось записать сессию {} {}", chatId, start);
             return;
         }
         addPeriod(period, filePath);
-        System.out.printf("Добавлен период. Начало: %s%nКонец: %s%n", start, end);
+        log.debug("Добавлен период. Начало : {}\nКонец: {}", start, end);
     }
 
     private void removeOldFiles(long chatId) {
@@ -54,14 +56,13 @@ public class SessionFilesWriter implements SessionsDataWriter {
                             try {
                                 Files.delete(path);
                             } catch (IOException e) {
-                                System.out.println("Не удалось удалить " + fileName);
+                                log.error("Не удалось удалить {}", fileName);
                             }
-                            System.out.println("Файл + " + fileName + " удален");
+                            log.info("Файл {} удален", fileName);
                         }
                     });
         } catch (Exception e) {
-            System.out.println("Не удалось удалить старые файлы!");
-            e.printStackTrace();
+            log.warn("Не удалось удалить старые файлы", e);
         }
     }
 
@@ -70,7 +71,7 @@ public class SessionFilesWriter implements SessionsDataWriter {
         try {
             Files.writeString(filePath, text, StandardOpenOption.APPEND);
         } catch (IOException e) {
-            System.out.println("Не удалось записать период");
+            log.warn("Не удалось записать период");
         }
     }
 }

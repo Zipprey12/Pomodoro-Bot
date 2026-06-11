@@ -1,10 +1,11 @@
 package pomodoro_app.bot.services.sessions;
 
-import pomodoro_app.bot.model.settings.SessionSettings;
+import lombok.extern.slf4j.Slf4j;
 import pomodoro_app.bot.model.enums.EventExecutionTime;
 import pomodoro_app.bot.model.enums.SettingTypes;
 import pomodoro_app.bot.model.records.SettingRecord;
 import pomodoro_app.bot.model.records.ValueChangeRecord;
+import pomodoro_app.bot.model.settings.SessionSettings;
 import pomodoro_app.bot.services.actions.timer.*;
 import pomodoro_app.bot.services.message.MessageSender;
 import pomodoro_app.bot.services.timer.SessionTimerEventsHandler;
@@ -14,6 +15,7 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 public class SessionEventsHandlerFactory {
     public static final String ILLEGAL_TYPE_CAST_MESSAGE = "Ошибка преобразования типа параметра Setting";
 
@@ -25,8 +27,8 @@ public class SessionEventsHandlerFactory {
     public SessionEventsHandlerFactory(SessionSettings defaultSettings, MessageSender sender,
                                        ImagesProvider imagesProvider) {
         this.sender = sender;
-        this.defaultTimerEventsHandler = createTimerEventsHandler(defaultSettings, -1);
         this.imagesProvider = imagesProvider;
+        this.defaultTimerEventsHandler = createTimerEventsHandler(defaultSettings, -1);
     }
 
     public ChatSessionEventHandler getHandler(long chatId) {
@@ -68,6 +70,7 @@ public class SessionEventsHandlerFactory {
                 setStopWhenWorkEnd(autoStop, handler);
             }
             case REST_END_NOTIFICATION -> setNotifyRestEnd(settings, handler);
+            default -> log.debug("Вызвано изменение параметра {}", setting.getType());
         }
     }
 

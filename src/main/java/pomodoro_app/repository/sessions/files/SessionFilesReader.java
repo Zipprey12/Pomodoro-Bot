@@ -1,5 +1,6 @@
 package pomodoro_app.repository.sessions.files;
 
+import lombok.extern.slf4j.Slf4j;
 import pomodoro_app.bot.model.Period;
 import pomodoro_app.bot.model.WorkingSession;
 import pomodoro_app.repository.sessions.SessionsDataReader;
@@ -13,6 +14,7 @@ import java.util.List;
 
 import static pomodoro_app.repository.files.UserFilesGenerator.*;
 
+@Slf4j
 public class SessionFilesReader implements SessionsDataReader {
     @Override
     public List<Period> getWorkingPeriods(long chatId, LocalDate date) {
@@ -53,8 +55,7 @@ public class SessionFilesReader implements SessionsDataReader {
                         }
                     });
         } catch (IOException e) {
-            System.out.println("Не удалось прочитать файлы.");
-            e.printStackTrace();
+            log.error("Не удалось прочитать файлы.", e);
             return List.of();
         }
 
@@ -77,8 +78,7 @@ public class SessionFilesReader implements SessionsDataReader {
         try {
             lines = Files.readAllLines(filePath);
         } catch (Exception e) {
-            System.out.println("Не удалось прочитать файл " + filePath);
-            e.printStackTrace();
+            log.error("Не удалось прочитать файл {}", filePath, e);
             return List.of();
         }
 

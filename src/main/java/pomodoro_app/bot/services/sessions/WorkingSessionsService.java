@@ -58,6 +58,7 @@ public class WorkingSessionsService {
         if (isWorking() || !wasStarted()) {
             return Duration.ZERO;
         }
+
         var now = LocalDateTime.now();
         var period = timer.getCurrentPeriod();
         return Duration.between(period.getStartTime(), now);

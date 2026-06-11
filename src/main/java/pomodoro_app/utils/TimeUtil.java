@@ -13,10 +13,17 @@ public class TimeUtil {
     }
 
     public static Duration createDuration(double value, TemporalUnit unit) {
-        var mainPart = (long) value;
-        var fractionalPart = value - mainPart;
-        var mainDuration = Duration.of(mainPart, unit);
+        long mainPart;
+        double fractionalPart;
+        Duration mainDuration;
 
+        try {
+            mainPart = (long) value;
+            fractionalPart = value - mainPart;
+            mainDuration = Duration.of(mainPart, unit);
+        } catch (Exception e) {
+            return null;
+        }
         if (fractionalPart == 0) {
             return mainDuration;
         }

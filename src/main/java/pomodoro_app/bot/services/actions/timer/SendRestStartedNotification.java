@@ -5,6 +5,7 @@ import pomodoro_app.bot.services.message.MessageSender;
 import pomodoro_app.bot.services.timer.Timer;
 
 public class SendRestStartedNotification extends TimerNotification {
+
     public static final TimerActionType TYPE = TimerActionType.SEND_REST_STARTED_NOTIFICATION;
 
     private static final String MESSAGE = "Рабочая сессия автоматически завершена. Сделайте перерыв!";
@@ -20,7 +21,6 @@ public class SendRestStartedNotification extends TimerNotification {
 
     @Override
     public void invoke(long chatId, Timer timer) {
-        System.out.println(TYPE);
         sender.sendText(chatId, MESSAGE);
     }
 }

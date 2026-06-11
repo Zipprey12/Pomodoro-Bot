@@ -1,11 +1,13 @@
 package pomodoro_app.bot.services.navigator;
 
+import lombok.extern.slf4j.Slf4j;
 import org.telegram.telegrambots.meta.api.objects.Update;
-import pomodoro_app.bot.services.chat_commands.ChatCommand;
-import pomodoro_app.bot.services.chat_commands.CommandExecutor;
+import pomodoro_app.bot.services.commands.ChatCommand;
+import pomodoro_app.bot.services.commands.CommandExecutor;
 
 import java.util.List;
 
+@Slf4j
 public class DefaultNavigator extends Navigator {
     private final CommandExecutor executor;
     private final ChatCommand helpCommand;
@@ -29,7 +31,7 @@ public class DefaultNavigator extends Navigator {
             if (!executor.tryExecuteCommand(update, input)) {
                 showInitMessage(update);
             }
-            System.out.println("Message " + "\"" + message.getText() + "\" from " + message.getChatId());
+            log.info("Message \"{}\" from {}", message.getText(), message.getChatId());
         }
     }
 

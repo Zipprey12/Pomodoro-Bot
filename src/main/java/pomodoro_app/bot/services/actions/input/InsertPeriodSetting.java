@@ -34,7 +34,7 @@ public abstract class InsertPeriodSetting extends InputDouble {
     @Override
     protected boolean isCorrect(double value) {
         var duration = TimeUtil.createDuration(value, TIME_UNIT);
-        return value >= 0 &&
+        return duration != null && value >= 0 &&
                 duration.compareTo(MAX_DURATION) < 0;
     }
 
@@ -61,7 +61,7 @@ public abstract class InsertPeriodSetting extends InputDouble {
     }
 
     private void resetInterceptor(long chatId) {
-        var session = sessionsController.getSession(chatId);
+        var session = sessionsController.getOrCreateSession(chatId);
         session.resetInputInterceptor();
     }
 }

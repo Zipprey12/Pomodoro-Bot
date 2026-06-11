@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
+@SuppressWarnings("java:S1452")
 public abstract class RecordChangeObserver {
     private final HashSet<ValueChangeRecord<?>> records = new HashSet<>();
 

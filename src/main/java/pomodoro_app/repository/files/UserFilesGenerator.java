@@ -1,5 +1,8 @@
 package pomodoro_app.repository.files;
 
+import lombok.experimental.UtilityClass;
+import lombok.extern.slf4j.Slf4j;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -8,14 +11,13 @@ import java.time.LocalDate;
 
 import static pomodoro_app.utils.DateFormatUtil.RU_DATE_FORMAT;
 
+@Slf4j
+@UtilityClass
 public class UserFilesGenerator {
-    private static final String USERS_DATA_FOLDER_PATH = "src/main/resources/chat_sessions";
+    private static final String USERS_DATA_FOLDER_PATH = "Telegram_API/files/";
     private static final Path SESSIONS_CHAT_PATH = Paths.get(USERS_DATA_FOLDER_PATH);
     private static final String WORKING_SESSIONS_DIRECTORY_NAME = "working_sessions";
     private static final String SETTINGS_FILE_NAME = "settings.csv";
-
-    private UserFilesGenerator() {
-    }
 
     public static Path getSessionFilePath(long chatId, LocalDate date, boolean createIfMissing) {
         var directory = getSessionDirectoryPath(chatId, createIfMissing);
@@ -28,10 +30,14 @@ public class UserFilesGenerator {
             if (!createIfMissing) {
                 return null;
             }
+            var parentDir = fullPath.getParent();
             try {
+                if (parentDir != null && !Files.exists(parentDir)) {
+                    Files.createDirectories(parentDir);
+                }
                 Files.createFile(fullPath);
             } catch (IOException e) {
-                System.out.println("Не удалось создать файл " + fullPath.getFileName());
+                log.error("Не удалось создать файл {}", fullPath.getFileName());
                 return null;
             }
         }
@@ -39,39 +45,11 @@ public class UserFilesGenerator {
     }
 
     public static Path getSettingsFilePath(long chatId, boolean createIfMissing) {
-        try {
-            var path = createSettingsPath(chatId);
-            boolean isExist = Files.exists(path);
-            if (!isExist) {
-                if (!createIfMissing) {
-                    return null;
-                }
-                Files.createFile(path);
-            }
-            return path;
-        } catch (Exception e) {
-            System.out.println("Не удалось создать файл для хранения настроек: " + chatId);
-            e.printStackTrace();
-            return null;
-        }
+        return createPath(createSettingsPath(chatId), createIfMissing);
     }
 
     public static Path getSessionDirectoryPath(long chatId, boolean createIfMissing) {
-        try {
-            var directoryPath = createWorkingSessionsDirectoryPath(chatId);
-            boolean isExist = Files.exists(directoryPath);
-            if (!isExist) {
-                if (!createIfMissing) {
-                    return null;
-                }
-                Files.createDirectories(directoryPath);
-            }
-            return directoryPath;
-        } catch (IOException e) {
-            System.out.println("Не удалось создать папку для хранения данных чата: " + chatId);
-            e.printStackTrace();
-            return null;
-        }
+        return createPath(createWorkingSessionsDirectoryPath(chatId), createIfMissing);
     }
 
     public static LocalDate getDateByFileName(String fileName) {
@@ -87,6 +65,34 @@ public class UserFilesGenerator {
             return null;
         }
         return date;
+    }
+
+    private static Path createPath(Path path, boolean createIfMissing) {
+        try {
+            boolean exists = Files.exists(path);
+            if (!exists) {
+                if (!createIfMissing) {
+                    return null;
+                }
+                ensureDirectoriesExist(path);
+            }
+            return path;
+        } catch (Exception e) {
+            log.error("Не удалось создать путь: {}", path, e);
+            return null;
+        }
+    }
+
+    private static void ensureDirectoriesExist(Path path) throws IOException {
+        if (path.toString().endsWith(".csv")) {
+            Path parent = path.getParent();
+            if (parent != null && !Files.exists(parent)) {
+                Files.createDirectories(parent);
+            }
+            Files.createFile(path);
+        } else {
+            Files.createDirectories(path);
+        }
     }
 
     private static String createFileName(LocalDate date) {

@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: pomodoro_db
+      POSTGRES_USER: pomodoro_user
+      POSTGRES_PASSWORD: pomodoro_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pomodoro_user -d pomodoro_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  bot:
+    build: .
+    env_file: .env
+    environment:
+      SERVER_NAME: postgres
+      DB_NAME: pomodoro_db
+      DB_USER: pomodoro_user
+      DB_PASSWORD: pomodoro_password
+      DB_PORT: 5432
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

@@ -1,11 +1,16 @@
 package pomodoro_app.bot.services.message;
 
+import lombok.extern.slf4j.Slf4j;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.methods.send.SendPhoto;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
 
+@Slf4j
 public class MessageSender {
+
+    public static final String SENDING_ERROR_MESSAGE = "Нe удалось отправить сообщение: \"{}\" в чат {}";
+
     private final TelegramClient client;
 
     public MessageSender(TelegramClient client) {
@@ -35,8 +40,7 @@ public class MessageSender {
         } catch (TelegramApiException e) {
             String text = sendMessage.getText();
             String chatId = sendMessage.getChatId();
-            System.out.printf("Нe удалось отправить сообщение: \"%s$1\" в чат %s$2%n", text, chatId);
-            e.printStackTrace();
+            log.error(SENDING_ERROR_MESSAGE, text, chatId, e);
         }
     }
 
@@ -46,8 +50,7 @@ public class MessageSender {
         } catch (TelegramApiException e) {
             String text = sendPhoto.getCaption();
             String chatId = sendPhoto.getChatId();
-            System.out.printf("Нe удалось отправить сообщение: \"%s$1\" в чат %s$2%n", text, chatId);
-            e.printStackTrace();
+            log.error(SENDING_ERROR_MESSAGE, text, chatId, e);
         }
     }
 }

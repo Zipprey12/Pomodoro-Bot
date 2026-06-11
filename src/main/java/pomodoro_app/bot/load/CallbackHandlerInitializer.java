@@ -13,7 +13,7 @@ import pomodoro_app.bot.services.actions.input.InputWorkingTime;
 import pomodoro_app.bot.services.actions.stats.ShowStats;
 import pomodoro_app.bot.services.callbacks.CallbackHandler;
 import pomodoro_app.bot.services.callbacks.DefaultCallbackHandler;
-import pomodoro_app.bot.services.chat_commands.ResettingMessageState;
+import pomodoro_app.bot.services.commands.ResettingMessageState;
 import pomodoro_app.bot.services.message.MessageEditor;
 import pomodoro_app.bot.services.message.MessageSender;
 import pomodoro_app.bot.services.sessions.ChatSessionService;
@@ -25,7 +25,7 @@ import java.util.Map;
 public class CallbackHandlerInitializer {
     public static final String SUGGEST_INPUT_REST_TIME_MESSAGE =
             """
-                    ⏰ <b>Укажите длительность рабочего периода</b>
+                    ⏰ <b>Укажите длительность перерыва</b>
                     
                     🔍 <u>Формат ввода</u>: минуты (с возможностью указания секунд через точку)
                     
@@ -33,7 +33,7 @@ public class CallbackHandlerInitializer {
                     """;
     public static final String SUGGEST_INPUT_WORKING_TIME_MESSAGE =
             """
-                    ⏰ <b>Укажите длительность перерыва</b>
+                    ⏰ <b>Укажите длительность рабочего периода</b>
                     
                     🔍 <u>Формат ввода</u>: минуты (с возможностью указания секунд через точку)
                     

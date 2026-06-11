@@ -1,6 +1,7 @@
 package pomodoro_app.bot.services.timer;
 
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import pomodoro_app.bot.model.Period;
 import pomodoro_app.bot.model.enums.EventExecutionTime;
 import pomodoro_app.bot.model.enums.PeriodType;
@@ -12,6 +13,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
+@Slf4j
 public class Timer {
     public static final int INACCURACY_SECONDS = 2;
     private static final ScheduledExecutorService executor = Executors.newScheduledThreadPool(
@@ -43,7 +45,9 @@ public class Timer {
         var now = LocalDateTime.now();
         var newEndingTime = lastWorkingPeriod.getStartTime().plus(delay);
         var remains = Duration.between(now, newEndingTime);
-        System.out.println(remains.getSeconds());
+
+        log.debug("Новый остаток времени: {} с.", remains.getSeconds());
+
         if (remains.compareTo(Duration.ofSeconds(INACCURACY_SECONDS)) > 0) {
             restartQuietly(remains);
         } else {

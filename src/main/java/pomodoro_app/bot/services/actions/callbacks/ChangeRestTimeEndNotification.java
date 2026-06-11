@@ -2,7 +2,7 @@ package pomodoro_app.bot.services.actions.callbacks;
 
 import pomodoro_app.bot.model.settings.SessionSettings;
 import pomodoro_app.bot.model.enums.SettingTypes;
-import pomodoro_app.bot.services.chat_commands.ResettingMessageState;
+import pomodoro_app.bot.services.commands.ResettingMessageState;
 import pomodoro_app.bot.services.sessions.ChatSessionService;
 
 public class ChangeRestTimeEndNotification extends ResettingChangingSettingsAction {

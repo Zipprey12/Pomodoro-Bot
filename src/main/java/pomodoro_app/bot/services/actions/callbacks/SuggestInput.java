@@ -24,7 +24,7 @@ public class SuggestInput implements MaybeInaccessibleMessageAction {
     @Override
     public void invoke(MaybeInaccessibleMessage message) {
         long chatId = message.getChatId();
-        ChatSession session = sessionsController.getSession(chatId);
+        ChatSession session = sessionsController.getOrCreateSession(chatId);
         if (session == null) {
             session = sessionsController.createNewSession(chatId);
         }

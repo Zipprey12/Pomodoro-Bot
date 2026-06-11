@@ -1,5 +1,6 @@
 package pomodoro_app.repository.settings.files;
 
+import lombok.extern.slf4j.Slf4j;
 import pomodoro_app.bot.model.settings.SessionSettings;
 import pomodoro_app.bot.model.settings.SessionSettingsBuilder;
 import pomodoro_app.repository.files.FilesDataFormatter;
@@ -11,6 +12,7 @@ import java.util.List;
 import static pomodoro_app.repository.files.UserFilesGenerator.getSettingsFilePath;
 import static pomodoro_app.repository.settings.files.SettingFilesFormatter.*;
 
+@Slf4j
 public class SettingFilesReader implements SettingsReader {
     private final SessionSettingsBuilder settingsBuilder = new SessionSettingsBuilder();
 
@@ -25,8 +27,7 @@ public class SettingFilesReader implements SettingsReader {
         try {
             lines = Files.readAllLines(filePath);
         } catch (Exception e) {
-            System.out.println("Не удалось прочитать файл " + filePath);
-            e.printStackTrace();
+            log.error("Не удалось прочитать файл {}", filePath, e);
             return null;
         }
 
@@ -34,10 +35,10 @@ public class SettingFilesReader implements SettingsReader {
             return null;
         }
 
-        return createSettings(lines);
+        return createSettings(chatId, lines);
     }
 
-    private SessionSettings createSettings(List<String> lines) {
+    private SessionSettings createSettings(long chatId, List<String> lines) {
         var workingTimeString = lines.get(WORKING_TIME_INDEX);
         var restTimeString = lines.get(REST_TIME_INDEX);
         var notifyRestEndString = lines.get(NOTIFY_REST_END_INDEX);
@@ -48,10 +49,14 @@ public class SettingFilesReader implements SettingsReader {
         var notifyRestEnd = FilesDataFormatter.tryGetBoolean(notifyRestEndString);
         var stopWhenEnd = FilesDataFormatter.tryGetBoolean(stopWhenEndString);
 
-        return settingsBuilder.setWorkingTime(workingTime)
+        var settings = settingsBuilder
+                .setWorkingTime(workingTime)
                 .setRestTime(restTime)
                 .setAutoStop(stopWhenEnd)
                 .setNotifyRestEnd(notifyRestEnd)
                 .build(false);
+
+        settings.setChatId(chatId);
+        return settings;
     }
 }

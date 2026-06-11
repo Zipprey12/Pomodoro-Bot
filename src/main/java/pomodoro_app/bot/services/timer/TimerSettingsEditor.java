@@ -36,7 +36,6 @@ public class TimerSettingsEditor {
             timer.setDelay((Duration) workingTime.getValue());
             workingTime.confirm();
         }
-
         settingsProvider.saveSettings(settings);
     }
 }

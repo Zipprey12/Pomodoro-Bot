@@ -1,13 +1,18 @@
 package pomodoro_app.repository.images;
 
+import lombok.extern.slf4j.Slf4j;
 import org.telegram.telegrambots.meta.api.objects.InputFile;
 
+import java.net.URI;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
+@Slf4j
 public class RandomImagesProvider implements ImagesProvider {
     private final String imagesDirectory;
     private final List<String> imagesPaths;
@@ -24,35 +29,50 @@ public class RandomImagesProvider implements ImagesProvider {
     @Override
     public InputFile getNextImage() {
         var name = getNextImageName();
-        var stream = getClass().getResourceAsStream(imagesDirectory + name);
+        var stream = getClass().getResourceAsStream(imagesDirectory + "/" + name);
         return new InputFile(stream, name);
     }
 
     private void initialize(String pathToImagesDirectory) {
-        var path = getClass().getResource(pathToImagesDirectory);
+        var resourceUrl = getClass().getResource(pathToImagesDirectory);
+        if (resourceUrl == null) {
+            log.error("Директория с изображениями не найдена: {}", pathToImagesDirectory);
+            return;
+        }
         try {
-            assert path != null;
-            try (var stream = Files.list(Paths.get(path.toURI()))) {
-                stream.forEach(p -> {
-                    var name = p.getFileName().toString();
-                    if (isImage(name)) {
-                        imagesPaths.add("/" + name);
-                    }
-                });
+            URI uri = resourceUrl.toURI();
+            Path dirPath;
+
+            if ("jar".equals(uri.getScheme())) {
+                var parts = uri.toString().split("!");
+                try (var fs = FileSystems.newFileSystem(URI.create(parts[0]), Map.of())) {
+                    dirPath = fs.getPath(parts[1]);
+                    collectImages(dirPath);
+                }
+            } else {
+                dirPath = Path.of(uri);
+                collectImages(dirPath);
             }
         } catch (Exception e) {
-            System.out.println("Не удалось загрузить изображения");
-            e.printStackTrace();
+            log.error("Не удалось загрузить изображения из {}", pathToImagesDirectory, e);
+        }
+    }
+
+    private void collectImages(Path dirPath) throws Exception {
+        try (var stream = Files.list(dirPath)) {
+            stream.map(p -> p.getFileName().toString())
+                    .filter(this::isImage)
+                    .forEach(imagesPaths::add);
         }
     }
 
     private boolean isImage(String fileName) {
-        var dotIndex = fileName.indexOf('.');
+        var dotIndex = fileName.lastIndexOf('.');
         if (dotIndex == -1) {
             return false;
         }
-        var expansion = fileName.substring(dotIndex + 1);
-        return IMAGES_EXPANSIONS.contains(expansion);
+        var extension = fileName.substring(dotIndex + 1).toLowerCase();
+        return IMAGES_EXPANSIONS.contains(extension);
     }
 
     private String getNextImageName() {
